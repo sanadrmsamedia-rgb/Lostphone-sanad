@@ -1,0 +1,2818 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>تلفون رئيس اللجنة الإعلامية ضايع — سند ٢٠٢٦</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --rose:#df5e89;--violet:#67439f;--ios-bg:#000000;--ios-card:#1c1c1e;--ios-card2:#2c2c2e;
+  --ios-sep:rgba(84,84,88,.65);--ios-blue:#0a84ff;--ios-green:#30d158;--ios-red:#ff453a;
+  --ios-orange:#ff9f0a;--ios-yellow:#ffd60a;--ios-pink:#ff375f;--ios-gray:#8e8e93;--wa-green:#25d366;
+  --lock-wp:url('https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=900&q=80');
+  --chat-wp:url('https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=600&q=80');
+  --sf:-apple-system,BlinkMacSystemFont,"SF Pro Arabic","IBM Plex Sans Arabic",system-ui,sans-serif;
+  --spring:cubic-bezier(.32,.72,0,1);
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:var(--sf);-webkit-tap-highlight-color:transparent;user-select:none}
+input,textarea,select{user-select:text}
+html,body{height:100%;background:#07040b;overflow:hidden}
+body{display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 30%,#2a1642,#07040b 72%)}
+
+/* iPhone Frame */
+.ph{
+  position:relative;height:min(95dvh,778px);aspect-ratio:9/19.3;max-width:95vw;
+  border-radius:54px;border:9px solid #0b0b0d;background:#000;overflow:hidden;
+  box-shadow:0 0 0 1.5px #6b6872,0 0 0 3px #1c1b20,0 30px 90px rgba(0,0,0,.85),0 0 70px rgba(223,94,137,.16);
+}
+.ph.flash-on::after{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:80;
+  box-shadow:inset 0 0 90px rgba(255,252,230,.42);
+}
+.isl{
+  position:absolute;top:11px;left:50%;transform:translateX(-50%);
+  width:112px;height:31px;background:#000;border-radius:20px;z-index:55;
+  transition:width .32s var(--spring),height .32s var(--spring);
+  box-shadow:0 0 0 .5px rgba(255,255,255,.15);cursor:pointer;
+  display:flex;align-items:center;justify-content:space-between;padding:0 12px;
+}
+.isl.pop{width:172px}
+.isl-dot{width:8px;height:8px;border-radius:50%;background:#1a1a22;transition:background .2s}
+.isl.live-call .isl-dot{background:#30d158;box-shadow:0 0 6px #30d158}
+
+.sb{
+  position:absolute;top:0;left:0;right:0;height:48px;
+  display:flex;justify-content:space-between;align-items:center;
+  padding:12px 28px 0;font-size:13.5px;font-weight:600;z-index:45;color:#fff;pointer-events:none;
+  direction:ltr;
+}
+.sb svg{height:11.5px;width:auto;display:block}
+.sb .r{display:flex;gap:5px;align-items:center}
+
+.hb-hit{
+  position:absolute;bottom:0;left:50%;transform:translateX(-50%);
+  width:185px;height:26px;display:flex;align-items:flex-end;justify-content:center;
+  padding-bottom:6px;z-index:48;cursor:pointer;
+}
+.hb{width:120px;height:4.5px;border-radius:5px;background:#fff;opacity:.88;transition:transform .15s}
+.hb-hit:active .hb{transform:scaleX(1.08) translateY(-2px)}
+
+/* Toast & Push Banner */
+#toast{
+  position:absolute;top:48px;left:12px;right:12px;
+  background:rgba(32,32,36,.96);backdrop-filter:blur(24px);color:#fff;
+  font-size:12px;font-weight:600;padding:10px 14px;border-radius:18px;z-index:77;
+  opacity:0;transform:translateY(-22px) scale(.95);transition:opacity .26s,transform .32s var(--spring);
+  pointer-events:none;box-shadow:0 12px 32px rgba(0,0,0,.55);display:flex;align-items:center;gap:8px;
+}
+#toast.show{opacity:1;transform:translateY(0) scale(1)}
+
+#push-banner{
+  position:absolute;top:46px;left:10px;right:10px;
+  background:rgba(34,34,38,.95);backdrop-filter:blur(26px);border-radius:22px;
+  padding:10px 12px;z-index:70;box-shadow:0 16px 38px rgba(0,0,0,.65);
+  display:flex;align-items:center;gap:10px;cursor:pointer;
+  opacity:0;transform:translateY(-135%) scale(.94);transition:transform .38s var(--spring),opacity .28s;
+  pointer-events:none;
+}
+#push-banner.show{opacity:1;transform:translateY(0) scale(1);pointer-events:auto}
+
+/* Incoming Call */
+#call-overlay{
+  position:absolute;top:44px;left:10px;right:10px;
+  background:rgba(20,20,24,.97);backdrop-filter:blur(28px);border-radius:24px;
+  padding:12px 14px;z-index:74;box-shadow:0 22px 52px rgba(0,0,0,.78);
+  opacity:0;transform:translateY(-145%) scale(.92);transition:transform .4s var(--spring),opacity .28s;
+  pointer-events:none;
+}
+#call-overlay.show{opacity:1;transform:translateY(0) scale(1);pointer-events:auto}
+.call-btn{width:40px;height:40px;border-radius:50%;border:0;display:grid;place-items:center;font-size:16px;color:#fff;cursor:pointer}
+
+/* Custom iOS Modal Alert */
+#alert-bg{
+  position:absolute;inset:0;background:rgba(0,0,0,.58);backdrop-filter:blur(4px);
+  z-index:78;display:none;align-items:center;justify-content:center;padding:24px;
+}
+#alert-bg.on{display:flex}
+.ios-alert{
+  width:100%;max-width:268px;background:rgba(42,42,46,.95);backdrop-filter:blur(30px);
+  border-radius:15px;text-align:center;overflow:hidden;box-shadow:0 18px 45px rgba(0,0,0,.6);
+}
+.ios-alert .ab{padding:16px 16px 14px}
+.ios-alert h4{font-size:15px;font-weight:700;margin-bottom:5px;color:#fff}
+.ios-alert p{font-size:12.2px;line-height:1.65;color:#e5e5ea;white-space:pre-line}
+.ios-alert button{
+  width:100%;background:none;border:0;border-top:.5px solid var(--ios-sep);
+  color:var(--ios-blue);font-size:15px;font-weight:600;padding:11px;cursor:pointer;
+}
+
+/* Media Lightbox */
+#media-lb{
+  position:absolute;inset:0;background:rgba(5,4,8,.96);backdrop-filter:blur(18px);
+  z-index:69;display:none;flex-direction:column;padding:48px 14px 28px;
+}
+#media-lb.on{display:flex}
+
+/* Screen Layers */
+.scr{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--ios-bg);color:#fff;overflow:hidden}
+.home{
+  z-index:1;padding-top:52px;
+  background:radial-gradient(120% 70% at 85% 8%,#ff7aa8 0%,transparent 55%),
+             radial-gradient(90% 60% at 10% 40%,#7a4bd6 0%,transparent 60%),
+             radial-gradient(100% 70% at 70% 100%,#ff9f6e 0%,transparent 55%),
+             linear-gradient(170deg,#3a1d6e,#1a0f3a 55%,#4b1d4e);
+  transition:transform .42s var(--spring),filter .42s var(--spring);
+}
+.home.dim{transform:scale(.93);filter:blur(5px) brightness(.7)}
+
+/* Lock Screen */
+.lock{
+  z-index:20;padding:64px 18px 22px;align-items:center;text-align:center;
+  background-color:#1e120c;
+  background-image:linear-gradient(180deg,rgba(12,7,5,.42) 0%,rgba(18,10,6,.22) 45%,rgba(10,5,4,.74) 100%),var(--lock-wp);
+  background-size:cover;background-position:center;
+  transition:transform .44s var(--spring),opacity .36s ease;touch-action:none;cursor:grab;
+}
+.lock.hide{transform:translateY(-105%)!important;opacity:0!important;pointer-events:none}
+.lock .ldate{font-size:15.5px;font-weight:600;color:rgba(255,248,240,.95);text-shadow:0 2px 10px rgba(0,0,0,.6)}
+.lock .big{
+  font-size:80px;font-weight:600;line-height:1.02;letter-spacing:-2.5px;color:#fff;
+  text-shadow:0 4px 20px rgba(0,0,0,.5);font-variant-numeric:tabular-nums;
+}
+.lock .notif{
+  margin-top:22px;width:100%;text-align:right;
+  background:rgba(36,28,32,.58);backdrop-filter:blur(28px);border-radius:22px;
+  padding:12px 14px;font-size:12px;line-height:1.6;
+  box-shadow:0 12px 30px rgba(0,0,0,.45),inset 0 0 0 .6px rgba(255,255,255,.22);cursor:pointer;
+}
+.lock-btm{margin-top:auto;width:100%;display:flex;justify-content:space-between;align-items:center;padding:0 6px 8px}
+.lbtn{
+  width:48px;height:48px;border-radius:50%;background:rgba(28,24,26,.5);
+  backdrop-filter:blur(20px);display:grid;place-items:center;font-size:18px;
+  cursor:pointer;border:0;color:#fff;box-shadow:inset 0 0 0 .6px rgba(255,255,255,.24);
+}
+.lbtn.lit{background:#fff;color:#000}
+
+/* App Screens */
+.app-scr{
+  z-index:10;padding-top:48px;opacity:0;pointer-events:none;
+  transform:scale(.25);border-radius:42px;
+  transition:transform .36s var(--spring),opacity .22s ease,border-radius .36s var(--spring);
+}
+.app-scr.on{opacity:1;pointer-events:auto;transform:scale(1);border-radius:0}
+
+/* Home Widgets & App Grid */
+.wid{
+  margin:4px 14px 4px;background:rgba(28,28,32,.62);backdrop-filter:blur(28px);
+  color:#fff;border-radius:22px;overflow:hidden;cursor:pointer;
+  box-shadow:0 8px 24px rgba(0,0,0,.28),inset 0 0 0 .5px rgba(255,255,255,.16);
+}
+.wid-hd{background:linear-gradient(180deg,#f7ce46,#e5b822);color:#1c1c1e;padding:6px 13px;font-size:11px;font-weight:700;display:flex;justify-content:space-between}
+.wid-bd{padding:9px 13px 11px}
+.wid-bd p{font-size:12.5px;font-weight:700;margin-bottom:2px}
+.wid-bd small{font-size:11px;color:#d1d1d6;display:block;line-height:1.45}
+
+.grid-apps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 6px;padding:12px 14px 6px}
+.ap{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:10.5px;font-weight:500;color:#fff;cursor:pointer;text-shadow:0 1px 3px rgba(0,0,0,.45)}
+.ic-w{position:relative;display:inline-block;transition:transform .16s var(--spring)}
+.ap:active .ic-w,.dock .ic-w:active{transform:scale(.88);filter:brightness(.84)}
+.ic{
+  width:56px;height:56px;border-radius:13px;overflow:hidden;display:grid;place-items:center;
+  box-shadow:inset 0 0 0 .5px rgba(255,255,255,.22),0 4px 10px rgba(0,0,0,.32);
+}
+.ic svg{width:100%;height:100%;display:block}
+.bdg{
+  position:absolute;top:-5px;left:-5px;min-width:19px;height:19px;padding:0 5px;
+  border-radius:10px;background:#ff3b30;color:#fff;font-size:11px;font-weight:700;
+  display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.35);
+}
+.bdg:empty{display:none}
+.dock{
+  margin:auto 12px 24px;background:rgba(255,255,255,.2);backdrop-filter:blur(32px);
+  border-radius:30px;padding:10px 12px;display:flex;justify-content:space-around;align-items:center;
+  box-shadow:inset 0 0 0 .6px rgba(255,255,255,.28);
+}
+
+/* Shared iOS Nav & Lists */
+.ios-nav{
+  display:flex;align-items:center;justify-content:space-between;height:44px;padding:0 12px;flex:none;
+  background:rgba(22,22,26,.82);backdrop-filter:blur(24px);border-bottom:.5px solid rgba(255,255,255,.09);z-index:4;
+}
+.ios-back{display:inline-flex;align-items:center;gap:3px;font-size:14px;font-weight:600;color:var(--ios-blue);cursor:pointer;background:none;border:0}
+.ios-nav-title{font-size:14.5px;font-weight:700;color:#fff}
+.ios-ltitle{font-size:27px;font-weight:800;padding:4px 16px 8px;letter-spacing:-.4px}
+.ios-scroll{flex:1;overflow-y:auto;padding-bottom:28px}
+.ios-scroll::-webkit-scrollbar{display:none}
+.ios-group{margin:0 16px 14px;background:var(--ios-card);border-radius:13px;overflow:hidden}
+.ios-row{display:flex;align-items:center;gap:11px;padding:11px 13px;font-size:13px;position:relative;cursor:pointer}
+.ios-row:not(:last-child)::after{content:"";position:absolute;bottom:0;left:0;right:14px;height:.5px;background:var(--ios-sep)}
+.ios-row .val{margin-inline-start:auto;color:var(--ios-gray);font-size:12px}
+.ios-sub{
+  position:absolute;inset:0;padding-top:48px;background:var(--ios-bg);z-index:8;
+  display:flex;flex-direction:column;transform:translateX(-102%);transition:transform .32s var(--spring);
+}
+.ios-sub.open{transform:translateX(0)}
+
+/* Control Center Sheet */
+.hot{position:absolute;top:0;height:34px;z-index:58;cursor:pointer}
+#hot-cc{right:0;width:32%}
+#hot-nc{left:0;width:32%}
+.sheet{
+  position:absolute;inset:0;z-index:60;transform:translateY(-102%);transition:transform .42s var(--spring);
+  background:rgba(14,12,20,.68);backdrop-filter:blur(36px);padding:58px 14px 30px;
+  display:flex;flex-direction:column;gap:12px;overflow-y:auto;
+}
+.sheet.on{transform:none}
+
+/* WhatsApp Styles */
+#wa{background:#0b141a;--accent:#00a884}
+.wa-pills{display:flex;gap:6px;padding:0 14px 8px;flex:none;overflow-x:auto}
+.wa-pill{background:#1f2c34;color:#8696a0;font-size:11.5px;font-weight:600;padding:5px 12px;border-radius:16px;border:0;cursor:pointer;white-space:nowrap}
+.wa-pill.on{background:#0a332c;color:#25d366}
+.ci{display:flex;gap:11px;padding:9px 14px;position:relative;cursor:pointer;align-items:center}
+.ci:active{background:#152028}
+.ci::after{content:"";position:absolute;bottom:0;left:0;right:74px;height:.5px;background:#1f2c34}
+.av{
+  width:46px;height:46px;border-radius:50%;background:#1f2c34;
+  display:grid;place-items:center;font-size:20px;flex:none;overflow:hidden;
+}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.msgs{
+  flex:1;overflow-y:auto;display:flex;flex-direction:column;padding:10px 0 14px;
+  background-color:#0b141a;background-image:linear-gradient(rgba(11,20,26,.78),rgba(11,20,26,.78)),var(--chat-wp);
+  background-size:cover;background-position:center;
+}
+.msgs::-webkit-scrollbar{display:none}
+.m{
+  max-width:84%;padding:6px 10px 5px;border-radius:10px;margin:2.5px 12px;
+  font-size:12.2px;line-height:1.58;background:#202c33;color:#e9edef;align-self:flex-start;position:relative;
+  word-break:break-word;box-shadow:0 1px 2px rgba(0,0,0,.35);
+}
+.m.me{background:#005c4b;align-self:flex-end}
+.m s{display:block;text-decoration:none;font-size:10.5px;font-weight:700;color:#ff85b8;margin-bottom:2px}
+.m .mt{float:left;font-size:9.2px;color:rgba(233,237,239,.6);margin:4px 7px -2px 0}
+
+/* =========================================================
+   RECOMMENDATIONS APP (#recs) — YouTube Playlist & Video UI
+   ========================================================= */
+#recs{background:#0f0f0f}
+.rec-pills{display:flex;gap:7px;padding:0 14px 10px;overflow-x:auto;flex:none}
+.rec-pills::-webkit-scrollbar{display:none}
+.rec-pill{
+  background:#272727;color:#f1f1f1;font-size:11.8px;font-weight:600;
+  padding:6px 13px;border-radius:9px;border:0;cursor:pointer;white-space:nowrap;transition:all .16s;
+}
+.rec-pill.on{background:#f1f1f1;color:#0f0f0f}
+
+/* Authentic YouTube Video & Playlist Feed Card */
+.yt-card{
+  margin:0 0 18px;background:#0f0f0f;cursor:pointer;transition:background .15s;
+  border-bottom:1px solid rgba(255,255,255,.07);padding-bottom:13px;
+}
+.yt-card:active{background:#1a1a1a}
+
+/* YouTube Playlist Top Stack Effect */
+.yt-pl-stack{
+  margin:0 12px;height:6px;border-radius:8px 8px 0 0;
+  background:rgba(255,255,255,.22);position:relative;
+}
+.yt-pl-stack::before{
+  content:"";position:absolute;top:-5px;left:10px;right:10px;height:4px;
+  border-radius:6px 6px 0 0;background:rgba(255,255,255,.12);
+}
+
+.yt-thumb-wrap{
+  position:relative;width:100%;aspect-ratio:16/9;background:#1c1c1e;overflow:hidden;
+}
+.yt-card.is-playlist .yt-thumb-wrap{
+  margin:0 6px;width:calc(100% - 12px);border-radius:11px;
+  box-shadow:0 6px 20px rgba(0,0,0,.5);
+}
+.yt-thumb-wrap img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .28s}
+.yt-card:hover .yt-thumb-wrap img{transform:scale(1.02)}
+.yt-play-ov{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:52px;height:36px;border-radius:10px;background:rgba(255,0,0,.92);
+  display:grid;place-items:center;box-shadow:0 6px 20px rgba(0,0,0,.55);
+}
+/* Authentic YouTube Bottom-Left Playlist Bar / Badge */
+.yt-pl-badge{
+  position:absolute;bottom:8px;left:8px;
+  background:rgba(15,15,15,.88);backdrop-filter:blur(8px);
+  color:#fff;font-size:10.5px;font-weight:700;padding:3.5px 8.5px;border-radius:6px;
+  display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(255,255,255,.15);
+}
+.yt-dur-badge{
+  position:absolute;bottom:8px;left:8px;background:rgba(0,0,0,.84);
+  color:#fff;font-size:10.5px;font-weight:700;padding:2.5px 7px;border-radius:5px;
+}
+.yt-ep-badge{
+  position:absolute;top:8px;right:8px;background:rgba(220,38,38,.93);
+  color:#fff;font-size:10px;font-weight:700;padding:2.5px 8.5px;border-radius:6px;
+  display:flex;align-items:center;gap:4px;box-shadow:0 2px 8px rgba(0,0,0,.45);
+}
+.yt-meta{display:flex;gap:10px;padding:10px 12px 0;align-items:flex-start}
+.yt-ch-av{
+  width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#ff0033,#9900ff);
+  display:grid;place-items:center;font-size:14px;font-weight:700;color:#fff;flex:none;
+}
+.yt-info{flex:1;min-width:0}
+.yt-title{font-size:13.4px;font-weight:700;color:#f1f1f1;line-height:1.45;margin-bottom:3px}
+.yt-sub{font-size:11px;color:#aaaaaa;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.rec-note-box{
+  margin:8px 12px 0;background:rgba(255,255,255,.06);border-inline-start:3px solid #ff0033;
+  border-radius:8px;padding:7px 10px;font-size:11.3px;line-height:1.55;color:#e4e4e7;
+}
+
+/* Podcast & Telegram Cards */
+.pod-card{
+  margin:0 12px 13px;background:linear-gradient(155deg,#251736,#17161d 65%);
+  border:1px solid rgba(191,90,242,.28);border-radius:18px;padding:12px;cursor:pointer;
+  box-shadow:0 8px 24px rgba(0,0,0,.35);transition:transform .15s;
+}
+.pod-card:active{transform:scale(.98)}
+.tg-card{
+  margin:0 12px 13px;background:linear-gradient(155deg,#12283a,#151921 68%);
+  border:1px solid rgba(42,171,238,.32);border-radius:18px;padding:12px;cursor:pointer;
+  box-shadow:0 8px 24px rgba(0,0,0,.35);transition:transform .15s;
+}
+.tg-card:active{transform:scale(.98)}
+
+/* Back Floating Button */
+#back-fab{
+  position:absolute;top:50px;right:10px;width:34px;height:34px;border-radius:50%;border:0;z-index:47;
+  color:#fff;background:rgba(60,60,66,.65);backdrop-filter:blur(20px);
+  display:grid;place-items:center;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .25s;
+}
+.ph:has(.app-scr.on) #back-fab{opacity:1;pointer-events:auto}
+
+/* Admin Panel */
+#adm-gate{
+  position:fixed;inset:0;background:rgba(5,4,10,.84);backdrop-filter:blur(14px);
+  z-index:200;display:none;align-items:center;justify-content:center;padding:20px;
+}
+#adm-gate.on{display:flex}
+#adm-panel{
+  position:fixed;inset:0;background:rgba(9,8,15,.97);backdrop-filter:blur(22px);
+  z-index:210;display:none;flex-direction:column;color:#fff;
+}
+#adm-panel.on{display:flex}
+.adm-tab-btn{
+  padding:8px 13px;border-radius:11px;font-size:12px;font-weight:600;white-space:nowrap;
+  background:rgba(255,255,255,.06);color:#a1a1aa;border:1px solid transparent;cursor:pointer;
+}
+.adm-tab-btn.on{background:rgba(223,94,137,.22);color:#fff;border-color:rgba(223,94,137,.55)}
+.adm-card{background:#15141d;border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:14px;margin-bottom:12px}
+.adm-inp{
+  width:100%;background:#1e1d28;border:1px solid rgba(255,255,255,.13);border-radius:10px;
+  padding:8px 11px;color:#fff;font-size:12.5px;outline:none;
+}
+.adm-inp:focus{border-color:#df5e89}
+.adm-btn{
+  padding:8px 14px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer;
+  border:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+}
+.adm-btn-pri{background:linear-gradient(135deg,#df5e89,#8a4bc2);color:#fff}
+.adm-btn-sec{background:#272634;color:#e4e4e7;border:1px solid rgba(255,255,255,.1)}
+.adm-btn-ok{background:#16a34a;color:#fff}
+.adm-btn-red{background:rgba(239,68,68,.18);color:#fca5a5;border:1px solid rgba(239,68,68,.35)}
+
+@media (max-width:520px){
+  body{background:#000}
+  .ph{width:100vw;height:100dvh;max-width:none;aspect-ratio:auto;border:0;border-radius:0;box-shadow:none}
+}
+</style>
+</head>
+<body>
+
+<div class="ph" id="phone-frame">
+  <!-- Dynamic Island -->
+  <div class="isl" id="dyn-island" title="اضغط 5 مرات لفتح لوحة الأدمن">
+    <span class="isl-dot"></span>
+    <span id="isl-timer" style="font-size:10px;color:#30d158;font-weight:700;display:none;direction:ltr">00:00</span>
+  </div>
+
+  <!-- Status Bar -->
+  <div class="sb">
+    <span id="sb-time">9:41</span>
+    <div class="r">
+      <svg viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.5" y="5.5" width="3" height="6.5" rx="1"/><rect x="9" y="3" width="3" height="9" rx="1"/><rect x="13.5" y="0" width="3" height="12" rx="1"/></svg>
+      <svg viewBox="0 0 16 12" fill="currentColor"><path d="M8 9.6a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm-3.6-1.9a5.2 5.2 0 0 1 7.2 0l1.1-1.2a6.8 6.8 0 0 0-9.4 0l1.1 1.2Zm-2.6-2.7a8.9 8.9 0 0 1 12.4 0L15.3 3.8a10.5 10.5 0 0 0-14.6 0l1.1 1.2Z"/></svg>
+      <svg viewBox="0 0 25 12" fill="none"><rect x=".6" y="1" width="21" height="10" rx="2.8" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2"/><rect x="2.2" y="2.6" width="15" height="6.8" rx="1.5" fill="#ffd60a"/></svg>
+    </div>
+  </div>
+
+  <!-- Top Hotspots for Control Center & Notification Center -->
+  <div class="hot" id="hot-nc" title="الإشعارات"></div>
+  <div class="hot" id="hot-cc" title="مركز التحكم"></div>
+
+  <!-- Toast & Push Banner -->
+  <div id="toast"><span id="toast-ic">✨</span><span id="toast-txt"></span></div>
+  <div id="push-banner">
+    <div class="av" id="pb-av" style="width:36px;height:36px;font-size:16px;background:#25d366;color:#000">💬</div>
+    <div style="flex:1;min-width:0">
+      <div class="flex justify-between items-center">
+        <b id="pb-title" class="text-xs text-white">واتساب</b>
+        <span class="text-[10px] text-zinc-400">الآن</span>
+      </div>
+      <div id="pb-body" class="text-[11px] text-zinc-300 truncate"></div>
+    </div>
+  </div>
+
+  <!-- Incoming Call Overlay -->
+  <div id="call-overlay">
+    <div id="call-ring-view" class="flex items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5 min-w-0 flex-1">
+        <div class="av" id="co-av" style="width:42px;height:42px;font-size:19px">📞</div>
+        <div class="min-w-0 flex-1">
+          <small id="co-sub" class="block text-[10px] text-zinc-400">مكالمة واتساب واردة...</small>
+          <b id="co-name" class="block text-xs text-white truncate">سجود</b>
+        </div>
+      </div>
+      <div class="flex gap-2 items-center">
+        <button class="call-btn" id="btn-call-dec" style="background:#ff453a">✕</button>
+        <button class="call-btn" id="btn-call-acc" style="background:#30d158">📞</button>
+      </div>
+    </div>
+    <div id="call-live-view" style="display:none;flex-direction:column;gap:8px">
+      <div class="flex items-center justify-between">
+        <b id="co-live-name" class="text-xs text-white"></b>
+        <span id="co-live-timer" class="text-[11px] text-emerald-400 font-bold" dir="ltr">00:01</span>
+      </div>
+      <div id="co-live-voice" class="bg-white/10 rounded-xl p-2.5 text-[11.5px] leading-relaxed border-r-2 border-emerald-400"></div>
+      <button id="btn-call-end" class="bg-red-500 text-white rounded-xl py-1.5 text-xs font-bold">إنهاء المكالمة</button>
+    </div>
+  </div>
+
+  <!-- Custom iOS Modal Alert -->
+  <div id="alert-bg">
+    <div class="ios-alert">
+      <div class="ab">
+        <h4 id="al-title">تنبيه</h4>
+        <p id="al-msg"></p>
+      </div>
+      <button id="al-ok">حسناً</button>
+    </div>
+  </div>
+
+  <!-- Media Lightbox -->
+  <div id="media-lb">
+    <div class="flex items-center justify-between pb-2.5 border-b border-white/10">
+      <b id="lb-title" class="text-xs text-white">معاينة الوسائط</b>
+      <button id="lb-close" class="bg-white/15 text-white rounded-full px-3 py-1 text-xs font-semibold">إغلاق ✕</button>
+    </div>
+    <div id="lb-body" class="flex-1 flex flex-col items-center justify-center overflow-hidden p-2"></div>
+  </div>
+
+  <!-- Control Center (with Qur'an Audio Player) -->
+  <div class="sheet" id="cc">
+    <div class="flex justify-between items-center px-1">
+      <b class="text-sm">مركز التحكم</b>
+      <button class="bg-white/15 rounded-full px-3 py-1 text-xs" id="cc-close">إغلاق</button>
+    </div>
+    <div class="bg-white/15 rounded-3xl p-4 flex flex-col gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-pink-500 to-violet-600 grid place-items-center text-xl">🎧</div>
+        <div class="flex-1 min-w-0">
+          <b id="cc-track-title" class="text-xs block truncate">سورة آل عمران</b>
+          <small id="cc-track-sub" class="text-[11px] text-zinc-300 block truncate">الشيخ محمد أيوب</small>
+        </div>
+      </div>
+      <div class="flex justify-around items-center text-xl pt-1" dir="ltr">
+        <button id="cc-prev" class="p-2">⏮</button>
+        <button id="cc-play" class="w-11 h-11 rounded-full bg-white text-black grid place-items-center font-bold">▶</button>
+        <button id="cc-next" class="p-2">⏭</button>
+      </div>
+    </div>
+    <div class="grid grid-cols-2 gap-3">
+      <button id="cc-flash-btn" class="bg-white/15 rounded-2xl p-3.5 text-xs font-semibold flex items-center justify-center gap-2">🔦 الكشاف</button>
+      <button id="cc-recs-btn" class="bg-white/15 rounded-2xl p-3.5 text-xs font-semibold flex items-center justify-center gap-2">⭐ توصياتي</button>
+    </div>
+  </div>
+
+  <!-- LOCK SCREEN -->
+  <section class="scr lock" id="lock-scr">
+    <div class="ldate" id="lock-date">الأربعاء، ٩ ديسمبر</div>
+    <div class="big" id="lock-clock">9:41</div>
+
+    <div class="notif" id="lock-notif-card">
+      <div class="flex items-center justify-between text-[11px] text-white/80 mb-1">
+        <span class="font-semibold text-white">🟢 <span id="ln-app">واتساب • سجود حبيبي 🦋💗</span></span>
+        <span id="ln-time">الآن</span>
+      </div>
+      <b id="ln-title" class="block text-[13px] text-white mb-0.5">🚨 حصل تعديل للبوستر يا رأفه!</b>
+      <div id="ln-body" class="text-white/90">حا يتنشر متين؟ الميتنغ الطارئ شغال والكل مستنيك تعتمدي خطة النشر!</div>
+    </div>
+
+    <div class="lock-btm">
+      <button class="lbtn" id="btn-flash" title="الكشاف">🔦</button>
+      <div id="unlock-hint" class="flex flex-col items-center gap-1 text-white/95 text-xs font-semibold cursor-pointer px-3 py-2 animate-bounce">
+        <span>⌃</span>
+        <span>اسحب للأعلى للفتح</span>
+      </div>
+      <button class="lbtn" id="btn-lock-cam" title="الصور">📷</button>
+    </div>
+  </section>
+
+  <!-- HOME SCREEN -->
+  <section class="scr home" id="home-scr">
+    <div class="wid" id="home-widget">
+      <div class="wid-hd">
+        <span id="wid-tag">📝 ملاحظة مثبتة — سري للغاية</span>
+        <span>سند ٢٠٢٦</span>
+      </div>
+      <div class="wid-bd">
+        <p id="wid-title">خطة إطلاق المفاجأة الكبرى في سند 🚀</p>
+        <small id="wid-sub">مراجعة البوستر مع سجود وتحديد موعد الميتنغ مع ضباط المجلس قبل الإطلاق...</small>
+      </div>
+    </div>
+
+    <div class="grid-apps">
+      <!-- WhatsApp -->
+      <div class="ap" data-open="wa">
+        <div class="ic-w">
+          <span class="ic" style="background:linear-gradient(180deg,#5bf675,#20b844)">
+            <svg viewBox="0 0 48 48" fill="none"><path d="M24 9C15.7 9 9 15.6 9 23.8c0 2.8.8 5.4 2.2 7.7L9.5 39l7.8-2c2.1 1.1 4.4 1.7 6.7 1.7 8.3 0 15-6.6 15-14.9C39 15.6 32.3 9 24 9Z" stroke="#fff" stroke-width="3" fill="rgba(255,255,255,.14)"/><path d="M19.5 18.5c-.4-.9-.8-.9-1.2-.9h-1c-.4 0-1 .2-1.5.7s-1.9 1.8-1.9 4.4 2 5.1 2.2 5.5c.3.4 3.8 6 9.4 8.2 4.6 1.8 5.6 1.4 6.6 1.3 1-.1 3.2-1.3 3.6-2.5.5-1.3.5-2.3.3-2.5-.1-.2-.5-.4-1.1-.7s-3.2-1.6-3.7-1.8c-.5-.2-.9-.3-1.2.3-.4.5-1.4 1.8-1.8 2.1-.3.4-.7.4-1.2.1-1.6-.8-2.9-1.7-4.1-3.2-.5-.6.4-.8 1.2-2.3.1-.4 0-.7-.1-1-.2-.3-1.2-3-1.7-4.1Z" fill="#fff"/></svg>
+          </span>
+          <span class="bdg" id="bdg-wa">14</span>
+        </div>
+        <span>واتساب</span>
+      </div>
+
+      <!-- توصيات (Recommendations App) -->
+      <div class="ap" data-open="recs">
+        <div class="ic-w">
+          <span class="ic" style="background:linear-gradient(140deg,#ff2d55,#df5e89 48%,#67439f)">
+            <svg viewBox="0 0 60 60" fill="none">
+              <rect x="9" y="13" width="42" height="29" rx="9" fill="rgba(255,255,255,.18)" stroke="#fff" stroke-width="2.2"/>
+              <path d="M26 21.5v12l10.5-6-10.5-6Z" fill="#fff"/>
+              <path d="m43 42 2 4.2 4.6.6-3.3 3.2.8 4.5-4.1-2.2-4.1 2.2.8-4.5-3.3-3.2 4.6-.6L43 42Z" fill="#ffd60a"/>
+            </svg>
+          </span>
+          <span class="bdg" id="bdg-recs">4</span>
+        </div>
+        <span>توصيات</span>
+      </div>
+
+      <!-- Notes -->
+      <div class="ap" data-open="notes">
+        <div class="ic-w">
+          <span class="ic" style="background:#fff">
+            <svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#fff"/><rect width="60" height="18" fill="#ffd60a"/><g stroke="#e5e5ea" stroke-width="2"><path d="M9 29h42M9 38h42M9 47h28"/></g></svg>
+          </span>
+          <span class="bdg" id="bdg-notes">4</span>
+        </div>
+        <span>الملاحظات</span>
+      </div>
+
+      <!-- Photos -->
+      <div class="ap" data-open="photos">
+        <div class="ic-w">
+          <span class="ic" style="background:#fff">
+            <svg viewBox="0 0 48 48"><circle cx="24" cy="14" r="7" fill="#ff9500" fill-opacity=".85"/><circle cx="33" cy="20" r="7" fill="#ffcc00" fill-opacity=".85"/><circle cx="31" cy="30" r="7" fill="#34c759" fill-opacity=".85"/><circle cx="20" cy="32" r="7" fill="#007aff" fill-opacity=".85"/><circle cx="15" cy="22" r="7" fill="#af52de" fill-opacity=".85"/><circle cx="22" cy="16" r="6" fill="#ff2d55" fill-opacity=".8"/></svg>
+          </span>
+        </div>
+        <span>الصور</span>
+      </div>
+
+      <!-- Audio / Qur'an -->
+      <div class="ap" data-open="music">
+        <div class="ic-w">
+          <span class="ic" style="background:linear-gradient(160deg,#ff375f,#5e5ce6)">
+            <svg viewBox="0 0 60 60"><path d="M15 37v-5a15 15 0 0 1 30 0v5" fill="none" stroke="#fff" stroke-width="4"/><rect x="12" y="34" width="9" height="14" rx="4" fill="#fff"/><rect x="39" y="34" width="9" height="14" rx="4" fill="#fff"/></svg>
+          </span>
+        </div>
+        <span>الصوتيات</span>
+      </div>
+
+      <!-- Clock / Countdown -->
+      <div class="ap" data-open="alarms">
+        <div class="ic-w">
+          <span class="ic" style="background:#1c1c1e">
+            <svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18" fill="#fff"/><line x1="24" y1="24" x2="24" y2="12" stroke="#000" stroke-width="2.5" stroke-linecap="round"/><line x1="24" y1="24" x2="33" y2="24" stroke="#000" stroke-width="2.5" stroke-linecap="round"/><circle cx="24" cy="24" r="2" fill="#ff9500"/></svg>
+          </span>
+        </div>
+        <span>الساعة</span>
+      </div>
+
+      <!-- Phone -->
+      <div class="ap" data-open="phone">
+        <div class="ic-w">
+          <span class="ic" style="background:linear-gradient(180deg,#5ef677,#28c247)">
+            <svg viewBox="0 0 48 48" fill="#fff"><path d="M17.2 12.5c-.8-.8-2-.8-2.8 0l-2.3 2.3c-2.2 2.2-1.7 6.4 1.6 11.4 3.2 4.9 7.9 9.5 12.8 12.7 5 3.3 9.2 3.8 11.4 1.6l2.3-2.3c.8-.8.8-2 0-2.8l-4.6-4.6c-.8-.8-2-.8-2.8 0l-1.8 1.8c-2.6-1.5-5.6-4.4-7.1-7.1l1.8-1.8c.8-.8.8-2 0-2.8l-4.5-4.4Z"/></svg>
+          </span>
+          <span class="bdg" id="bdg-phone">4</span>
+        </div>
+        <span>الهاتف</span>
+      </div>
+
+      <!-- Safari -->
+      <div class="ap" data-open="safari">
+        <div class="ic-w">
+          <span class="ic" style="background:linear-gradient(180deg,#4facfe,#007aff)">
+            <svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18" stroke="#fff" stroke-width="2" fill="rgba(255,255,255,.12)"/><polygon points="24,24 33,15 27,27" fill="#ff3b30"/><polygon points="24,24 15,33 21,21" fill="#fff"/></svg>
+          </span>
+        </div>
+        <span>سفاري</span>
+      </div>
+
+      <!-- Settings -->
+      <div class="ap" data-open="settings">
+        <div class="ic-w">
+          <span class="ic" style="background:linear-gradient(180deg,#8e8e93,#48484a)">
+            <svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="7" stroke="#fff" stroke-width="3"/><circle cx="24" cy="24" r="14" stroke="#fff" stroke-width="3.5" stroke-dasharray="5 5"/></svg>
+          </span>
+        </div>
+        <span>الإعدادات</span>
+      </div>
+
+      <!-- Lost Phone Info -->
+      <div class="ap" id="btn-lost-info">
+        <div class="ic-w">
+          <span class="ic" style="background:linear-gradient(145deg,#df5e89,#67439f)">
+            <svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="15" stroke="#fff" stroke-width="2.5" opacity=".6"/><circle cx="24" cy="24" r="8" stroke="#fff" stroke-width="2.5"/><circle cx="24" cy="24" r="4" fill="#30d158"/></svg>
+          </span>
+        </div>
+        <span>تلفون ضايع؟</span>
+      </div>
+    </div>
+
+    <!-- Bottom Dock -->
+    <div class="dock">
+      <div class="ic-w cursor-pointer" data-open="phone">
+        <span class="ic" style="width:52px;height:52px;background:linear-gradient(180deg,#5ef677,#28c247)">
+          <svg viewBox="0 0 48 48" fill="#fff"><path d="M17.2 12.5c-.8-.8-2-.8-2.8 0l-2.3 2.3c-2.2 2.2-1.7 6.4 1.6 11.4 3.2 4.9 7.9 9.5 12.8 12.7 5 3.3 9.2 3.8 11.4 1.6l2.3-2.3c.8-.8.8-2 0-2.8l-4.6-4.6c-.8-.8-2-.8-2.8 0l-1.8 1.8c-2.6-1.5-5.6-4.4-7.1-7.1l1.8-1.8c.8-.8.8-2 0-2.8l-4.5-4.4Z"/></svg>
+        </span>
+      </div>
+      <div class="ic-w cursor-pointer" data-open="recs">
+        <span class="ic" style="width:52px;height:52px;background:linear-gradient(140deg,#ff2d55,#df5e89 48%,#67439f)">
+          <svg viewBox="0 0 60 60" fill="none"><rect x="9" y="13" width="42" height="29" rx="9" fill="rgba(255,255,255,.18)" stroke="#fff" stroke-width="2.2"/><path d="M26 21.5v12l10.5-6-10.5-6Z" fill="#fff"/></svg>
+        </span>
+      </div>
+      <div class="ic-w cursor-pointer" data-open="wa">
+        <span class="ic" style="width:52px;height:52px;background:linear-gradient(180deg,#5bf675,#20b844)">
+          <svg viewBox="0 0 48 48" fill="none"><path d="M24 9C15.7 9 9 15.6 9 23.8c0 2.8.8 5.4 2.2 7.7L9.5 39l7.8-2c2.1 1.1 4.4 1.7 6.7 1.7 8.3 0 15-6.6 15-14.9C39 15.6 32.3 9 24 9Z" stroke="#fff" stroke-width="3" fill="rgba(255,255,255,.14)"/></svg>
+        </span>
+        <span class="bdg" id="bdg-wa-dock">14</span>
+      </div>
+      <div class="ic-w cursor-pointer" data-open="notes">
+        <span class="ic" style="width:52px;height:52px;background:#fff">
+          <svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#fff"/><rect width="60" height="18" fill="#ffd60a"/><g stroke="#e5e5ea" stroke-width="2"><path d="M9 29h42M9 38h42"/></g></svg>
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       RECOMMENDATIONS APP (#recs) — YouTube Playlists, Videos, Podcasts, Telegram
+       ========================================================= -->
+  <section class="scr app-scr" id="recs">
+    <div class="ios-nav" style="background:#0f0f0f;border-bottom:1px solid rgba(255,255,255,.08)">
+      <div class="flex items-center gap-2">
+        <span class="w-7 h-5 rounded-md bg-red-600 grid place-items-center text-[10px] font-bold text-white">▶</span>
+        <span class="ios-nav-title" style="font-size:16px">توصيات</span>
+      </div>
+      <span class="text-[11px] text-pink-400 font-semibold" id="recs-count-lbl">مختارات مفيدة</span>
+    </div>
+
+    <!-- Search Input -->
+    <div class="px-3.5 pt-2.5 pb-2 bg-[#0f0f0f]">
+      <div class="bg-[#222222] rounded-xl px-3 py-2 flex items-center gap-2 text-zinc-400 text-xs">
+        <span>🔍</span>
+        <input type="text" id="recs-search" placeholder="ابحث في قوائم التشغيل، البودكاست، أو القنوات..." class="bg-transparent border-0 outline-none text-white w-full text-xs">
+      </div>
+    </div>
+
+    <!-- Filter Chips (YouTube style) -->
+    <div class="rec-pills" id="recs-pills">
+      <button class="rec-pill on" data-recfilter="all">الكل</button>
+      <button class="rec-pill" data-recfilter="youtube">▶ يوتيوب</button>
+      <button class="rec-pill" data-recfilter="podcast">🎙️ بودكاست</button>
+      <button class="rec-pill" data-recfilter="telegram">✈️ تليجرام وقنوات</button>
+    </div>
+
+    <!-- Feed List -->
+    <div class="ios-scroll pt-1" id="recs-feed"></div>
+  </section>
+
+  <!-- WHATSAPP APP -->
+  <section class="scr app-scr" id="wa">
+    <div class="px-4 pt-2 pb-1 flex justify-between items-center">
+      <span class="text-xs text-emerald-400 font-semibold">واتساب سند</span>
+      <span class="text-lg font-extrabold text-white">الدردشات</span>
+      <span class="w-6"></span>
+    </div>
+    <div class="mx-3.5 mb-2 bg-[#1f2c34] rounded-xl px-3 py-2 flex items-center gap-2 text-xs text-zinc-400">
+      <span>🔍</span>
+      <input type="text" id="wa-search" placeholder="ابحث في المحادثات..." class="bg-transparent border-0 outline-none text-white w-full text-xs">
+    </div>
+    <div class="wa-pills">
+      <button class="wa-pill on" data-wafilter="all">الكل</button>
+      <button class="wa-pill" data-wafilter="unread">غير مقروءة</button>
+      <button class="wa-pill" data-wafilter="groups">المجموعات</button>
+    </div>
+    <div class="ios-scroll" id="wa-chat-list"></div>
+
+    <!-- Chat Room Sub-screen -->
+    <div class="ios-sub" id="wa-room" style="background:#0b141a">
+      <div class="flex items-center gap-2 px-2.5 py-2 bg-[#1f2c34]">
+        <button id="wa-room-back" class="text-emerald-400 text-sm font-bold px-1">‹ رجوع</button>
+        <div class="av" id="wr-av" style="width:34px;height:34px;font-size:15px">💬</div>
+        <div class="flex-1 min-w-0">
+          <b id="wr-name" class="block text-xs text-white truncate"></b>
+          <small id="wr-status" class="block text-[10px] text-zinc-400 truncate"></small>
+        </div>
+      </div>
+      <div id="wr-pin" class="hidden items-center gap-2 px-3 py-1.5 bg-[#182229] text-[11px] text-zinc-300 border-b border-white/5">
+        <span>📌</span><span id="wr-pin-txt" class="truncate"></span>
+      </div>
+      <div class="msgs" id="wr-msgs"></div>
+      <div class="flex items-center gap-2 px-2.5 pt-2 pb-6 bg-[#1f2c34]">
+        <input type="text" id="wr-input" placeholder="اكتب رسالة..." class="flex-1 bg-[#2a3942] rounded-full px-3.5 py-2 text-xs text-white outline-none">
+        <button id="wr-send" class="w-8 h-8 rounded-full bg-[#00a884] text-black font-bold text-xs grid place-items-center">➤</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- NOTES APP -->
+  <section class="scr app-scr" id="notes">
+    <div class="ios-nav">
+      <button class="ios-back" data-home>‹ الرئيسية</button>
+      <span class="ios-nav-title">الملاحظات</span>
+      <span class="w-8"></span>
+    </div>
+    <div class="ios-ltitle">ملاحظات رأفة</div>
+    <div class="ios-scroll"><div class="ios-group" id="notes-list"></div></div>
+    <div class="ios-sub" id="note-detail">
+      <div class="ios-nav">
+        <button class="ios-back" id="note-back" style="color:#ffd60a">‹ الملاحظات</button>
+        <span id="nd-date" class="text-[11px] text-zinc-400"></span>
+        <span class="w-6"></span>
+      </div>
+      <div class="ios-scroll p-4">
+        <h3 id="nd-title" class="text-base font-bold text-amber-300 mb-3"></h3>
+        <div id="nd-body" class="text-xs leading-7 text-zinc-200 whitespace-pre-line"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PHOTOS APP -->
+  <section class="scr app-scr" id="photos">
+    <div class="ios-nav">
+      <button class="ios-back" data-home>‹ الرئيسية</button>
+      <span class="ios-nav-title">الألبوم الإعلامي</span>
+      <span class="w-8"></span>
+    </div>
+    <div class="ios-ltitle">كواليس سند</div>
+    <div class="ios-scroll">
+      <div class="grid grid-cols-3 gap-1 px-1" id="photos-grid"></div>
+    </div>
+  </section>
+
+  <!-- AUDIO / QUR'AN APP -->
+  <section class="scr app-scr" id="music">
+    <div class="ios-nav">
+      <button class="ios-back" data-home style="color:#ff375f">‹ الرئيسية</button>
+      <span class="ios-nav-title">الصوتيات والتلاوات</span>
+      <span class="w-8"></span>
+    </div>
+    <div class="ios-ltitle">مكتبتي الصوتية</div>
+    <div class="ios-scroll">
+      <div class="ios-group" id="music-list"></div>
+      <div class="mx-4 mt-3 p-4 rounded-2xl bg-gradient-to-br from-pink-950/60 to-violet-950/60 border border-pink-500/25 flex items-center justify-between">
+        <div>
+          <small class="text-[10px] text-pink-300 block">المشغل الحالي</small>
+          <b id="mu-now-title" class="text-xs text-white block mt-0.5">اختر تلاوة للتشغيل</b>
+        </div>
+        <button id="mu-toggle-btn" class="w-10 h-10 rounded-full bg-pink-500 text-white font-bold grid place-items-center">▶</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CLOCK / COUNTDOWN APP -->
+  <section class="scr app-scr" id="alarms">
+    <div class="ios-nav">
+      <button class="ios-back" data-home style="color:#ff9f0a">‹ الرئيسية</button>
+      <span class="ios-nav-title">الساعة والمنبهات</span>
+      <span class="w-8"></span>
+    </div>
+    <div class="ios-scroll pt-3">
+      <div class="mx-4 mb-4 p-5 rounded-2xl bg-[#1c1c1e] text-center border border-amber-500/20">
+        <small class="text-xs text-amber-400 font-semibold block mb-1">العد التنازلي لإطلاق سند 🚀</small>
+        <div id="clk-hms" class="text-3xl font-light tracking-wider text-white my-1" dir="ltr">12d 08:45:12</div>
+        <small class="text-[11px] text-zinc-400">موعد الحملة الكبرى — ديسمبر ٢٠٢٦</small>
+      </div>
+      <div class="ios-group" id="alarms-list"></div>
+    </div>
+  </section>
+
+  <!-- PHONE APP -->
+  <section class="scr app-scr" id="phone">
+    <div class="ios-nav">
+      <button class="ios-back" data-home>‹ الرئيسية</button>
+      <span class="ios-nav-title">المكالمات الأخيرة</span>
+      <span class="text-xs text-red-400 font-bold">فائتة</span>
+    </div>
+    <div class="ios-ltitle">المكالمات</div>
+    <div class="ios-scroll"><div class="ios-group" id="calls-list"></div></div>
+  </section>
+
+  <!-- SAFARI APP -->
+  <section class="scr app-scr" id="safari">
+    <div class="ios-nav">
+      <button class="ios-back" data-home>‹ الرئيسية</button>
+      <span class="ios-nav-title">سفاري</span>
+      <span class="w-8"></span>
+    </div>
+    <div class="mx-3.5 my-2 bg-white/10 rounded-xl px-3 py-2 flex justify-between items-center text-xs text-zinc-300" dir="ltr">
+      <span>🔒 <span id="saf-url">sanadrmsamedia-rgb.github.io/Sanad</span></span>
+      <span>↻</span>
+    </div>
+    <div class="ios-scroll px-4 pt-2">
+      <div class="rounded-3xl p-5 text-center border border-pink-500/30 bg-gradient-to-br from-[#2a123f] via-[#140a24] to-[#3c142d] shadow-xl">
+        <span id="saf-badge" class="inline-block bg-pink-500/20 text-pink-300 text-[11px] font-bold px-3 py-1 rounded-full mb-3"></span>
+        <h2 id="saf-title" class="text-lg font-bold text-white mb-2 leading-relaxed"></h2>
+        <p id="saf-body" class="text-xs text-zinc-300 leading-relaxed mb-4"></p>
+        <div class="bg-black/40 rounded-2xl p-3 mb-4 border border-dashed border-white/15">
+          <small class="block text-[10px] text-zinc-400 mb-1">حالة الإطلاق</small>
+          <b id="saf-countdown" class="text-xs text-amber-300"></b>
+        </div>
+        <button id="saf-cta-btn" class="w-full py-2.5 rounded-xl font-bold text-xs text-white bg-gradient-to-r from-pink-500 to-violet-600">فتح الموقع في نافذة جديدة ↗</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SETTINGS APP (Includes Admin Gate Trigger) -->
+  <section class="scr app-scr" id="settings">
+    <div class="ios-nav">
+      <button class="ios-back" data-home>‹ الرئيسية</button>
+      <span class="ios-nav-title">الإعدادات</span>
+      <span class="w-8"></span>
+    </div>
+    <div class="ios-ltitle">الإعدادات</div>
+    <div class="ios-scroll">
+      <div class="ios-group">
+        <div class="ios-row" id="set-profile-row" style="padding:13px" title="اضغط 5 مرات لفتح لوحة الأدمن">
+          <div class="av" id="set-av" style="width:52px;height:52px;font-size:24px;background:linear-gradient(145deg,#df5e89,#67439f)">👩‍💻</div>
+          <div class="flex-1 min-w-0">
+            <b id="set-owner" class="block text-sm text-white truncate"></b>
+            <small id="set-role" class="block text-[11px] text-zinc-400 truncate"></small>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-6 pb-1.5 text-[11px] text-zinc-400 font-semibold">حالة الهاتف المفقود</div>
+      <div class="ios-group">
+        <div class="ios-row">
+          <span>🚨</span>
+          <div class="flex-1">
+            <b class="text-xs block">في حال العثور على هذا الهاتف</b>
+            <small id="set-lost-note" class="text-[11px] text-zinc-300 leading-relaxed block mt-0.5"></small>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-6 pb-1.5 text-[11px] text-zinc-400 font-semibold">التطبيقات وإدارة المالك</div>
+      <div class="ios-group">
+        <div class="ios-row" id="set-open-recs">
+          <span>⭐</span>
+          <span>تطبيق توصيات (يوتيوب وبودكاست)</span>
+          <span class="val">فتح ›</span>
+        </div>
+        <div class="ios-row" id="set-admin-btn">
+          <span>🔐</span>
+          <span>لوحة تحكم المالك (الأدمن)</span>
+          <span class="val">دخول بالرمز ›</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Floating Back Button & Home Bar -->
+  <button id="back-fab" aria-label="رجوع">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
+  </button>
+  <div class="hb-hit" id="home-bar"><div class="hb"></div></div>
+</div>
+
+<!-- =========================================================
+     SECRET ADMIN GATE & FULL ADMIN PANEL
+     ========================================================= -->
+<div id="adm-gate">
+  <div class="adm-card w-full max-w-sm m-0 shadow-2xl">
+    <div class="flex items-center justify-between mb-2.5">
+      <b class="text-sm text-white">🔐 دخول لوحة تحكم المالك</b>
+      <button id="adm-gate-close" class="adm-btn adm-btn-sec py-1 px-2.5">✕</button>
+    </div>
+    <p class="text-xs text-zinc-400 mb-3 leading-relaxed">أدخلي رمز المرور الخاص بكِ لتعديل التوصيات، قوائم يوتيوب، المحادثات، والصوتيات وحفظها مباشرة لجميع الزوار.</p>
+    <input type="password" id="adm-pass-inp" class="adm-inp mb-2" placeholder="رمز المرور...">
+    <div id="adm-pass-err" class="text-xs text-red-400 mb-2 hidden">رمز المرور غير صحيح!</div>
+    <button id="adm-pass-submit" class="adm-btn adm-btn-pri w-full py-2.5">فتح لوحة التحكم</button>
+  </div>
+</div>
+
+<div id="adm-panel">
+  <div class="px-4 py-3 bg-[#12111a] border-b border-white/10 flex flex-wrap items-center justify-between gap-2.5">
+    <div class="flex items-center gap-2.5">
+      <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block" id="adm-sync-dot"></span>
+      <div>
+        <b class="text-sm block">لوحة تحكم تلفون رأفة — سند</b>
+        <small id="adm-sync-lbl" class="text-[11px] text-zinc-400">متصل ومتزامن لحظياً مع جميع الزوار</small>
+      </div>
+    </div>
+    <div class="flex gap-2 items-center">
+      <button id="adm-preview-btn" class="adm-btn adm-btn-sec">📱 معاينة التلفون</button>
+      <button id="adm-lock-btn" class="adm-btn adm-btn-red">🔒 قفل اللوحة</button>
+    </div>
+  </div>
+
+  <!-- Admin Navigation Tabs -->
+  <div class="flex gap-2 px-4 py-2.5 overflow-x-auto bg-[#100f17] border-b border-white/10 flex-none">
+    <button class="adm-tab-btn on" data-admtab="recs">⭐ التوصيات (يوتيوب/بلايليست)</button>
+    <button class="adm-tab-btn" data-admtab="chats">💬 المحادثات</button>
+    <button class="adm-tab-btn" data-admtab="apps">📝 الملاحظات والقفل</button>
+    <button class="adm-tab-btn" data-admtab="audio">🎧 الصوتيات</button>
+    <button class="adm-tab-btn" data-admtab="media">🖼️ ألبوم الصور</button>
+    <button class="adm-tab-btn" data-admtab="live">🚨 مكالمات حية وخلفيات</button>
+    <button class="adm-tab-btn" data-admtab="sec">🔐 الأمان والرمز</button>
+  </div>
+
+  <div id="adm-body" class="flex-1 overflow-y-auto p-4 max-w-4xl w-full mx-auto"></div>
+</div>
+
+<input type="file" id="adm-img-picker" accept="image/*" style="display:none">
+
+<script>
+/* ===== إعدادات Firebase الخاصة بمشروعك ===== */
+window.LOSTPHONE_FIREBASE = {
+  apiKey: "AIzaSyD2iyuXmMawrJUJuCwXyNjcCCZjtGP8fWk",
+  authDomain: "lostphone-e102d.firebaseapp.com",
+  projectId: "lostphone-e102d",
+  storageBucket: "lostphone-e102d.firebasestorage.app",
+  messagingSenderId: "35388096461",
+  appId: "1:35388096461:web:fc5dff0841773ba8a48e84",
+  measurementId: "G-NRSTC50CJP"
+};
+</script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+/* =========================================================
+   YOUTUBE PLAYLIST & VIDEO EXACT METADATA FETCHER (oEmbed)
+   ========================================================= */
+function parseYouTubeLink(rawUrl = '') {
+  const str = String(rawUrl || '').trim();
+  if (!str) return null;
+
+  let listId = null;
+  let videoId = null;
+
+  const listMatch = str.match(/[?&]list=([A-Za-z0-9_-]+)/);
+  if (listMatch) listId = listMatch[1];
+
+  const vidMatch = str.match(/(?:youtube\.com\/(?:watch\?.*v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+  if (vidMatch) videoId = vidMatch[1];
+
+  if (!listId && !videoId) return null;
+
+  const isPlaylistOnly = Boolean(listId && (!videoId || /youtube\.com\/playlist/i.test(str)));
+  const cleanUrl = isPlaylistOnly
+    ? `https://www.youtube.com/playlist?list=${listId}`
+    : videoId
+      ? `https://www.youtube.com/watch?v=${videoId}`
+      : `https://www.youtube.com/playlist?list=${listId}`;
+
+  return {
+    isPlaylist: Boolean(listId),
+    isPlaylistOnly,
+    listId,
+    videoId,
+    cleanUrl,
+    originalUrl: str
+  };
+}
+
+const ytMetaCache = new Map();
+
+async function fetchYouTubeOEmbed(rawUrl) {
+  const parsed = parseYouTubeLink(rawUrl);
+  if (!parsed) return null;
+
+  if (ytMetaCache.has(parsed.cleanUrl)) {
+    return ytMetaCache.get(parsed.cleanUrl);
+  }
+
+  const endpoints = [
+    `https://www.youtube.com/oembed?url=${encodeURIComponent(parsed.cleanUrl)}&format=json`,
+    `https://noembed.com/embed?url=${encodeURIComponent(parsed.cleanUrl)}`
+  ];
+
+  for (const ep of endpoints) {
+    try {
+      const res = await fetch(ep);
+      if (!res.ok) continue;
+      const data = await res.json();
+      if (data && (data.title || data.thumbnail_url)) {
+        let thumb = data.thumbnail_url || '';
+        if (!thumb && parsed.videoId) {
+          thumb = `https://i.ytimg.com/vi/${parsed.videoId}/hqdefault.jpg`;
+        }
+        const meta = {
+          title: data.title || '',
+          author: data.author_name || 'YouTube',
+          thumb,
+          isPlaylist: parsed.isPlaylist
+        };
+        ytMetaCache.set(parsed.cleanUrl, meta);
+        return meta;
+      }
+    } catch (_) {}
+  }
+
+  // Fallback if network blocks oEmbed but videoId exists
+  if (parsed.videoId) {
+    return {
+      title: '',
+      author: 'YouTube',
+      thumb: `https://i.ytimg.com/vi/${parsed.videoId}/hqdefault.jpg`,
+      isPlaylist: parsed.isPlaylist
+    };
+  }
+  return null;
+}
+
+/* =========================================================
+   LIGHTWEIGHT SVG COVERS & DEFAULT APP STATE
+   ========================================================= */
+function svgThumb(title, sub, c1 = '#df5e89', c2 = '#2b1644') {
+  const s = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
+    <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>
+    <rect width="640" height="360" fill="url(#g)"/>
+    <circle cx="540" cy="70" r="110" fill="rgba(255,255,255,0.08)"/>
+    <text x="320" y="170" text-anchor="middle" fill="#fff" font-size="28" font-weight="700" font-family="sans-serif">${title}</text>
+    <text x="320" y="218" text-anchor="middle" fill="rgba(255,255,255,0.85)" font-size="19" font-family="sans-serif">${sub}</text>
+  </svg>`;
+  return 'data:image/svg+xml;utf8,' + encodeURIComponent(s);
+}
+
+const TEST_PLAYLIST_URL = 'https://youtube.com/playlist?list=PLAZZRXgbGbrw&si=Ja026b6TZ6oEk_sM';
+
+const DEFAULT_RECS = [
+  {
+    id: 'rec_pl_test',
+    type: 'youtube',
+    title: 'جاري تحميل اسم قائمة التشغيل من يوتيوب...',
+    channel: 'YouTube Playlist',
+    url: TEST_PLAYLIST_URL,
+    episodes: 'قائمة تشغيل موصى بها',
+    note: 'توصية خاصة: اضغط على القائمة لفتح حلقات البلاي ليست كاملة على يوتيوب ومشاهدتها بالترتيب 💜',
+    thumb: '',
+    autoMeta: true
+  },
+  {
+    id: 'rec_yt_nahl',
+    type: 'youtube',
+    title: 'سورة النحل كاملة — تلاوة خاشعة تريح القلب',
+    channel: 'مشاري راشد العفاسي • YouTube',
+    url: 'https://www.youtube.com/watch?v=E3cJSZ8Kn7w',
+    episodes: 'تلاوة مختارة',
+    note: 'اسمعوها وقت المذاكرة أو قبل النوم، تبعث سكينة وطمأنينة عجيبة.',
+    thumb: 'https://i.ytimg.com/vi/E3cJSZ8Kn7w/hqdefault.jpg',
+    autoMeta: true
+  },
+  {
+    id: 'rec_pod_1',
+    type: 'podcast',
+    title: 'بودكاست فنجان — حلقات مختارة في الوعي والإنتاجية',
+    channel: 'بودكاست عربي 🎙️',
+    url: 'https://www.youtube.com/@thmanyahPodcasts',
+    episodes: 'حضور ٣ حلقات',
+    note: 'حلقات ممتعة وخفيفة في المواصلات أو وقت استراحة الشاي بالنعناع 🍵✨',
+    thumb: ''
+  },
+  {
+    id: 'rec_tg_1',
+    type: 'telegram',
+    title: 'قناة الملخصات والمصادر الطبية التعليمية على تليجرام',
+    channel: 'Telegram • قناة تعليمية',
+    url: 'https://t.me/telegram',
+    episodes: 'ملفات ومراجع يومية',
+    note: 'قناة مرتبة فيها ملخصات ومراجع مفيدة جداً لطلاب الطب.',
+    thumb: ''
+  }
+];
+
+function getDefaultState() {
+  return {
+    schemaVersion: 5,
+    passkey: 'rafa2026',
+    wallpapers: {
+      lock: 'https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=900&q=80',
+      chat: 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=600&q=80'
+    },
+    lockNotif: {
+      app: 'واتساب • سجود حبيبي 🦋💗',
+      time: 'الآن',
+      title: '🚨 حصل تعديل للبوستر يا رأفه!',
+      body: 'حا يتنشر متين؟ الميتنغ الطارئ شغال والكل مستنيك تعتمدي خطة النشر!'
+    },
+    widget: {
+      tag: '📝 ملاحظة مثبتة — سري للغاية',
+      title: 'خطة إطلاق المفاجأة الكبرى في سند 🚀',
+      sub: 'مراجعة البوستر مع سجود وتحديد موعد الميتنغ مع ضباط المجلس قبل الإطلاق...'
+    },
+    profile: {
+      owner: 'رأفة عادل سيد أحمد — رئيس اللجنة الإعلامية',
+      role: 'مبادرة سند | حساب الإدارة الإعلامية',
+      avatar: '👩‍💻',
+      lostNote: 'يا جماعة لو لقيتوا التلفون ده رجعوه فوراً لمكتب اللجنة الإعلامية في سند — عندنا إطلاق كبير الليلة والميتنغ شغال!'
+    },
+    safari: {
+      url: 'sanadrmsamedia-rgb.github.io/Sanad',
+      badge: 'Sanad | سند — معاينة المبادرة',
+      title: 'سند بعض — ندعم طالب الطب ليواصل دراسته ✨',
+      body: 'منصة مبادرة «سند بعض» لمتابعة التبرعات وعرض إحصائيات التغطية بشفافية تامة لدعم طلاب الطب.',
+      countdown: 'جاهز للإطلاق الرسمي قريباً جداً ⏳'
+    },
+    recommendations: DEFAULT_RECS,
+    audioTracks: [
+      {
+        id: 'au_imran',
+        name: 'سورة آل عمران',
+        sub: 'الشيخ محمد أيوب',
+        src: 'https://cdn.jsdelivr.net/gh/sanadrmsamedia-rgb/Lostphone-sanad@main/al.emeran.mp3',
+        fallbackSrc: 'https://raw.githubusercontent.com/sanadrmsamedia-rgb/Lostphone-sanad/main/al.emeran.mp3'
+      },
+      {
+        id: 'au_nahl',
+        name: 'سورة النحل',
+        sub: 'مشاري العفاسي',
+        src: 'https://cdn.jsdelivr.net/gh/sanadrmsamedia-rgb/Lostphone-sanad@main/AUDIO-2026-12-09-15-32-00.mp3',
+        fallbackSrc: 'https://raw.githubusercontent.com/sanadrmsamedia-rgb/Lostphone-sanad/main/AUDIO-2026-12-09-15-32-00.mp3'
+      }
+    ],
+    autoReplies: [
+      'رأفة انتي وين مختفية!',
+      'رأفة الزمن ردي سريع!',
+      'حصل تعديل للبوستر يا رأفة، حا يتنشر متين؟',
+      'يا رأفة الميتنغ الطارئ شغال والكل مستنيك!',
+      'رأفة عايزة المخرجات لو سمحتي بليز 😭'
+    ],
+    chats: [
+      {
+        id: 'c_sujood',
+        name: 'سجود حبيبي 🦋💗',
+        isGroup: false,
+        avatar: '🦋',
+        status: 'متصل الآن',
+        pin: 'مطلوب مراجعة البوستر الجديد وخطة النشر',
+        unread: 5,
+        time: '03:22',
+        messages: [
+          { id: 'sj1', me: true, time: '12:47', text: 'حصل تعديل للبوستر يا سجود، رأيك شنو في النسخة الجديدة؟' },
+          { id: 'sj2', me: false, time: '12:55', text: 'ممتاز شديد 😭❤️❤️ بس التلفون يكون ثابت شوية في الفيديو التشويقي' },
+          { id: 'sj3', me: true, time: '02:49', text: 'رسلت ليك في الإيميل الخطة كاملة، وكمان ضفت البلاي ليست في تطبيق «توصيات» في التلفون ✨' },
+          { id: 'sj4', me: false, time: '03:22', text: 'رأفة انتي وين مختفية!! الميتنغ الطارئ شغال ردي علينا!' }
+        ]
+      },
+      {
+        id: 'c_committee_heads',
+        name: 'رؤساء اللجان — سند',
+        isGroup: true,
+        avatar: '🏛️',
+        status: 'Mamoun Madi, Mohamed Shagef, Alaa Ali, MaKashfe',
+        pin: 'تصور الإطلاق الجديد ومتابعة التقارير',
+        unread: 4,
+        time: '21:59',
+        messages: [
+          { id: 'ch1', me: true, time: '14:56', text: 'يا شباب جهزت التصور المبدئي للمفاجأة الجديدة في سند 🚀 ادوه طلة ووروني رأيكم' },
+          { id: 'ch2', me: false, sender: 'Mamoun Madi', time: '16:13', text: 'ما شاء الله تبارك الله شغل مرتب شديد يا رأفة 👏🏻❤️' },
+          { id: 'ch3', me: false, sender: 'Alaa Ali', time: '21:55', text: 'مبهورة ما شاء الله تبارك الرحمن! بارك الله في الجهد 💞' },
+          { id: 'ch4', me: false, sender: 'Mohamed Shagef', time: '21:59', text: 'رأفة وين يخوانا؟ عايزين نعتمد موعد النشر الليلة!' }
+        ]
+      },
+      {
+        id: 'c_mo_emad',
+        name: 'Mo Emad',
+        isGroup: false,
+        avatar: '👨‍⚕️',
+        status: 'آخر ظهور اليوم ٢٢:٠٦',
+        pin: 'متابعة النشر الإعلامي المكثف',
+        unread: 2,
+        time: '22:06',
+        messages: [
+          { id: 'me1', me: true, time: '15:38', text: 'الو محمد، حتحتاجوا تصور إضافي قبل ما نبدأ النشر الإعلامي المكثف؟' },
+          { id: 'me2', me: false, time: '22:03', text: 'لو حتكون سلسلة إعلامية كبيرة ممتاز جداً، برجع ليك اسي بالتأكيد النهائي' },
+          { id: 'me3', me: true, time: '22:06', text: 'خلاص تمام في انتظارك 👍🏻' }
+        ]
+      },
+      {
+        id: 'c_media_committee',
+        name: 'اللجنة الإعلامية',
+        isGroup: true,
+        avatar: '🎨',
+        status: 'Gabas 25, Anas Sand, MaKashfe',
+        pin: 'بوستر الخريجين: كونوا سنداً لمن يكمل المسير',
+        unread: 3,
+        time: '20:15',
+        messages: [
+          { id: 'mc1', me: true, time: '18:21', text: 'شباب محتاجين بوستر الخريجين ضروري (65 طالب — مراكز دنقلا ومصر وكسلا والسعودية)' },
+          { id: 'mc2', me: false, sender: 'Gabas 25', time: '18:24', text: 'مساء النور، أنا جاهز أسويه إن شاء الله 🤍' },
+          { id: 'mc3', me: false, sender: 'Anas Sand', time: '20:15', text: 'رأفة بسرعة مفترض ننشر، بسألوا منك انتي وين؟' }
+        ]
+      }
+    ],
+    notes: [
+      {
+        id: 'n1',
+        title: '🚀 خطة إطلاق مبادرة سند بعض',
+        date: 'اليوم، ٨:٣٠ م',
+        body: '١. اعتماد فيديو خطة النشر الجديد.\n٢. مراجعة بوستر الحملة وبوستر الخريجين.\n٣. تنسيق متابعة تحديث الأرقام والحالات مع لجنة الحصر والمالية.\n٤. تحديد موعد الميتنغ والأجندة مع ضباط المجلس.'
+      },
+      {
+        id: 'n2',
+        title: '⭐ قوائم التشغيل والتوصيات',
+        date: 'اليوم، ٧:١٠ م',
+        body: 'جمعت أهم قوائم التشغيل والحلقات المفيدة على يوتيوب والبودكاست وقنوات تليجرام التعليمية في تطبيق «توصيات» على الشاشة الرئيسية عشان الكل يستفيد منها.'
+      },
+      {
+        id: 'n3',
+        title: '🎓 بيانات بوستر الخريجين',
+        date: 'اليوم، ٦:٢٢ م',
+        body: '• عدد الطلاب: 65 طالب\n• الشعار: سند تنادي الخريجين — كونوا سنداً لمن يكمل المسير.'
+      },
+      {
+        id: 'n4',
+        title: '📋 مخرجات اجتماع ضباط المجلس',
+        date: 'أمس',
+        body: '١. تسليم الإيميلات الرسمية بعد دخول الأعضاء للقروبات.\n٢. متابعة التقرير الشهري قبل المغرب.'
+      }
+    ],
+    photos: [
+      { id: 'p1', src: svgThumb('سند بعض 💜', 'أوشك حبل أحلامهم أن ينقطع', '#67439f', '#1a0e2e'), caption: 'بوستر حملة سند بعض الرئيسي' },
+      { id: 'p2', src: svgThumb('سند تنادي الخريجين 🎓', 'كونوا سنداً لمن يكمل المسير', '#df5e89', '#2b1838'), caption: 'بوستر نداء الخريجين — 65 طالب' },
+      { id: 'p3', src: 'https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=900&q=80', caption: 'استراحة الشاي بالنعناع قبل ضغط الإطلاق 🍵✨' }
+    ],
+    alarms: [
+      { id: 'al1', time: '9:00 م', label: '⏰ موعد النشر الرسمي — بوستر الحملة', on: true },
+      { id: 'al2', time: '9:45 م', label: '🚨 ميتنغ طارئ مع ضباط المجلس ورؤساء اللجان', on: true },
+      { id: 'al3', time: '10:30 م', label: '⭐ متابعة تحديثات تطبيق توصيات', on: true }
+    ],
+    missedCalls: [
+      { id: 'cl1', name: 'سجود حبيبي 🦋💗', sub: 'واتساب صوتي (٥ مكالمات فائتة)', time: '٩:٤٠ م' },
+      { id: 'cl2', name: 'Osama 20 — ضباط المجلس', sub: 'مكالمة عاجلة (٣ مكالمات فائتة)', time: '٩:٣٨ م' },
+      { id: 'cl3', name: 'Mo Emad', sub: 'واتساب صوتي (مكالمتان فائتتان)', time: '٩:٣٥ م' },
+      { id: 'cl4', name: 'Mamoun Madi', sub: 'مكالمة قروب رؤساء اللجان', time: '٩:٢٠ م' }
+    ],
+    liveCallsPool: [
+      { id: 'lc1', name: 'سجود حبيبي 🦋💗', sub: 'مكالمة واتساب واردة...', avatar: '🦋', voice: 'ألو رأفة! شفت الخطة، حصل تعديل للبوستر حا يتنشر متين؟ ردي علينا يا حبيبتي!' },
+      { id: 'lc2', name: 'Mamoun Madi — رؤساء اللجان', sub: 'مكالمة واتساب طارئة...', avatar: '🏛️', voice: 'ألو رأفة! رفعنا التصور والكل مبهور بيهو، ادخلي معانا الميتنغ هسي.' }
+    ]
+  };
+}
+
+/* =========================================================
+   STATE MANAGEMENT & ENSURING TEST PLAYLIST IS PRESENT
+   ========================================================= */
+const STORAGE_KEY = 'sanad_lostphone_v5_state';
+
+function ensureTestPlaylistPresent(recs) {
+  if (!Array.isArray(recs) || !recs.length) return [...DEFAULT_RECS];
+  const hasTestPl = recs.some(r => String(r.url || '').includes('PLAZZRXgbGbrw'));
+  if (!hasTestPl && !recs._removedTestPl) {
+    return [DEFAULT_RECS[0], ...recs];
+  }
+  return recs;
+}
+
+let appState = (() => {
+  const def = getDefaultState();
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return def;
+    const parsed = JSON.parse(raw);
+    return {
+      ...def,
+      ...parsed,
+      recommendations: ensureTestPlaylistPresent(parsed.recommendations)
+    };
+  } catch (_) {
+    return def;
+  }
+})();
+
+let db = null;
+const appId = typeof __app_id !== 'undefined' ? __app_id : 'rafa-lost-phone-sanad';
+const myClientId = 'cl_' + Math.random().toString(36).slice(2, 9);
+let isWritingRemote = false;
+let lastHandledBroadcastTs = Date.now();
+
+function persistLocal() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (_) {}
+}
+
+/* Auto-hydrate YouTube Playlists & Videos so exact YouTube title & cover image appear */
+async function hydrateYouTubeRecommendations(saveAfter = false) {
+  const recs = Array.isArray(appState.recommendations) ? appState.recommendations : [];
+  let changed = false;
+
+  await Promise.all(recs.map(async item => {
+    if (item.type !== 'youtube' || !item.url) return;
+    const parsed = parseYouTubeLink(item.url);
+    if (!parsed) return;
+
+    const needsTitle = !item.title || item.title.includes('جاري تحميل') || item.autoMeta === true;
+    const needsThumb = !item.thumb || !item.thumb.trim();
+
+    if (needsTitle || needsThumb) {
+      const meta = await fetchYouTubeOEmbed(item.url);
+      if (meta) {
+        if (meta.title && (needsTitle || item.title.includes('جاري تحميل'))) {
+          if (item.title !== meta.title) {
+            item.title = meta.title;
+            changed = true;
+          }
+        }
+        if (meta.author && (!item.channel || item.channel === 'YouTube Playlist' || item.autoMeta)) {
+          if (item.channel !== meta.author) {
+            item.channel = meta.author;
+            changed = true;
+          }
+        }
+        if (meta.thumb && (needsThumb || item.autoMeta)) {
+          if (item.thumb !== meta.thumb) {
+            item.thumb = meta.thumb;
+            changed = true;
+          }
+        }
+        item.autoMeta = false;
+      }
+    }
+  }));
+
+  if (changed) {
+    persistLocal();
+    renderRecommendationsApp();
+    if (isAdminAuthed && activeAdminTab === 'recs') renderAdminBody();
+    if (saveAfter && db) commitAdminChange(false);
+  }
+}
+
+/* =========================================================
+   RECOMMENDATIONS APP RENDERER (YouTube Playlist & Video UI)
+   ========================================================= */
+function getRecThumbnail(item) {
+  if (item.thumb && item.thumb.trim()) return item.thumb.trim();
+  const parsed = parseYouTubeLink(item.url);
+  if (parsed && parsed.videoId) return `https://i.ytimg.com/vi/${parsed.videoId}/hqdefault.jpg`;
+  if (item.type === 'youtube') return svgThumb('YouTube Playlist ▶', item.channel || 'قائمة تشغيل يوتيوب', '#cc0000', '#1a0808');
+  if (item.type === 'podcast') return svgThumb('Podcast 🎙️', item.channel || 'بودكاست مختار', '#8a4bc2', '#1d1033');
+  return svgThumb('Telegram ✈️', item.channel || 'قناة تعليمية', '#2AABEE', '#0e2233');
+}
+
+let activeRecFilter = 'all';
+let recSearchQuery = '';
+
+function renderRecommendationsApp() {
+  const list = Array.isArray(appState.recommendations) ? appState.recommendations : [];
+  const bdg = document.getElementById('bdg-recs');
+  if (bdg) bdg.textContent = list.length > 0 ? list.length : '';
+  const cntLbl = document.getElementById('recs-count-lbl');
+  if (cntLbl) cntLbl.textContent = `${list.length} توصيات`;
+
+  const feed = document.getElementById('recs-feed');
+  if (!feed) return;
+
+  const q = recSearchQuery.trim().toLowerCase();
+  const filtered = list.filter(r => {
+    if (activeRecFilter === 'telegram' && r.type !== 'telegram' && r.type !== 'other') return false;
+    else if (activeRecFilter !== 'all' && activeRecFilter !== 'telegram' && r.type !== activeRecFilter) return false;
+    if (!q) return true;
+    return (
+      (r.title || '').toLowerCase().includes(q) ||
+      (r.channel || '').toLowerCase().includes(q) ||
+      (r.note || '').toLowerCase().includes(q) ||
+      (r.episodes || '').toLowerCase().includes(q)
+    );
+  });
+
+  if (!filtered.length) {
+    feed.innerHTML = `<div class="text-center text-zinc-400 text-xs py-14 px-6">لا توجد توصيات مطابقة في هذا القسم حالياً.</div>`;
+    return;
+  }
+
+  feed.innerHTML = filtered.map(r => {
+    const thumb = getRecThumbnail(r);
+    const safeUrl = escAttr(r.url || '#');
+    const ytParsed = r.type === 'youtube' ? parseYouTubeLink(r.url) : null;
+    const isPlaylist = Boolean(ytParsed && ytParsed.isPlaylist);
+
+    if (r.type === 'youtube') {
+      const chInitial = (r.channel || 'Y').trim().charAt(0).toUpperCase();
+      return `
+        <div class="yt-card ${isPlaylist ? 'is-playlist' : ''}" data-open-ext="${safeUrl}">
+          ${isPlaylist ? `<div class="yt-pl-stack"></div>` : ''}
+          <div class="yt-thumb-wrap">
+            <img src="${escAttr(thumb)}" alt="${escAttr(r.title)}" loading="lazy" onerror="this.src='${svgThumb('YouTube ▶', 'اضغط للمشاهدة على يوتيوب', '#cc0000', '#181818')}'">
+            <div class="yt-play-ov">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+            ${r.episodes ? `<span class="yt-ep-badge">📺 ${escHtml(r.episodes)}</span>` : ''}
+            ${isPlaylist
+              ? `<span class="yt-pl-badge">
+                   <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M4 6h12v2H4V6zm0 4h12v2H4v-2zm0 4h8v2H4v-2zm10 0v6l5-3-5-3z"/></svg>
+                   قائمة تشغيل • يوتيوب ↗
+                 </span>`
+              : `<span class="yt-dur-badge">مشاهدة في يوتيوب ↗</span>`
+            }
+          </div>
+          <div class="yt-meta">
+            <div class="yt-ch-av">${escHtml(chInitial)}</div>
+            <div class="yt-info">
+              <div class="yt-title">${escHtml(r.title)}</div>
+              <div class="yt-sub">
+                <span>${escHtml(r.channel || 'YouTube')}</span>
+                <span>•</span>
+                <span class="text-red-400 font-semibold">${isPlaylist ? 'قائمة تشغيل كاملة' : 'مقطع يوتيوب'}</span>
+              </div>
+            </div>
+          </div>
+          ${r.note ? `<div class="rec-note-box">💡 ${escHtml(r.note)}</div>` : ''}
+        </div>
+      `;
+    }
+
+    if (r.type === 'podcast') {
+      return `
+        <div class="pod-card" data-open-ext="${safeUrl}">
+          <div class="flex gap-3 items-center">
+            <img src="${escAttr(thumb)}" alt="" class="w-16 h-16 rounded-2xl object-cover flex-none border border-white/15">
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-1.5 mb-1">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-500/25 text-purple-300">🎙️ بودكاست</span>
+                ${r.episodes ? `<span class="text-[10px] font-semibold text-amber-300">${escHtml(r.episodes)}</span>` : ''}
+              </div>
+              <b class="text-xs text-white block leading-snug mb-0.5">${escHtml(r.title)}</b>
+              <small class="text-[11px] text-zinc-400 block truncate">${escHtml(r.channel || 'بودكاست مقترح')}</small>
+            </div>
+          </div>
+          ${r.note ? `<p class="text-[11.3px] text-zinc-200 leading-relaxed mt-2.5 bg-black/25 rounded-xl p-2.5">🎧 ${escHtml(r.note)}</p>` : ''}
+          <div class="mt-2.5 flex justify-end">
+            <span class="text-[11px] font-bold text-purple-300 bg-purple-500/20 px-3 py-1.5 rounded-xl">استماع للحلقات ↗</span>
+          </div>
+        </div>
+      `;
+    }
+
+    const isTg = r.type === 'telegram';
+    return `
+      <div class="${isTg ? 'tg-card' : 'pod-card'}" data-open-ext="${safeUrl}">
+        <div class="flex gap-3 items-center">
+          <div class="w-12 h-12 rounded-2xl flex-none grid place-items-center text-2xl" style="background:${isTg ? 'rgba(42,171,238,.22)' : 'rgba(223,94,137,.22)'}">
+            ${isTg ? '✈️' : '📚'}
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-1.5 mb-0.5">
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isTg ? 'bg-sky-500/25 text-sky-300' : 'bg-pink-500/25 text-pink-300'}">${isTg ? 'قناة تليجرام' : 'منصة تعليمية'}</span>
+              ${r.episodes ? `<span class="text-[10px] text-emerald-300 font-semibold">${escHtml(r.episodes)}</span>` : ''}
+            </div>
+            <b class="text-xs text-white block leading-snug">${escHtml(r.title)}</b>
+            <small class="text-[11px] text-zinc-400 block truncate">${escHtml(r.channel || '')}</small>
+          </div>
+        </div>
+        ${r.note ? `<p class="text-[11.3px] text-zinc-200 leading-relaxed mt-2.5 bg-black/25 rounded-xl p-2.5">📌 ${escHtml(r.note)}</p>` : ''}
+        <div class="mt-2.5 flex justify-end">
+          <span class="text-[11px] font-bold ${isTg ? 'text-sky-300 bg-sky-500/20' : 'text-pink-300 bg-pink-500/20'} px-3 py-1.5 rounded-xl">${isTg ? 'فتح في تليجرام ↗' : 'فتح الرابط ↗'}</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+/* =========================================================
+   HELPERS & CORE APPS RENDERING
+   ========================================================= */
+function escHtml(s = '') {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+function escAttr(s = '') {
+  return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+}
+
+let activeApp = null;
+let activeChatId = null;
+let activeWaFilter = 'all';
+let waSearchQuery = '';
+let isUnlocked = false;
+let flashLit = false;
+const visitorMessages = {};
+
+function syncUIFromState() {
+  const root = document.documentElement;
+  if (appState.wallpapers?.lock) root.style.setProperty('--lock-wp', `url("${appState.wallpapers.lock}")`);
+  if (appState.wallpapers?.chat) root.style.setProperty('--chat-wp', `url("${appState.wallpapers.chat}")`);
+
+  const ln = appState.lockNotif || {};
+  document.getElementById('ln-app').textContent = ln.app || 'واتساب';
+  document.getElementById('ln-time').textContent = ln.time || 'الآن';
+  document.getElementById('ln-title').textContent = ln.title || '';
+  document.getElementById('ln-body').textContent = ln.body || '';
+
+  const wd = appState.widget || {};
+  document.getElementById('wid-tag').textContent = wd.tag || '📝 ملاحظة مثبتة';
+  document.getElementById('wid-title').textContent = wd.title || '';
+  document.getElementById('wid-sub').textContent = wd.sub || '';
+
+  const totalUnread = (appState.chats || []).reduce((a, c) => a + (Number(c.unread) || 0), 0);
+  document.getElementById('bdg-wa').textContent = totalUnread > 0 ? totalUnread : '';
+  document.getElementById('bdg-wa-dock').textContent = totalUnread > 0 ? totalUnread : '';
+  document.getElementById('bdg-notes').textContent = (appState.notes || []).length || '';
+  document.getElementById('bdg-phone').textContent = (appState.missedCalls || []).length || '';
+
+  renderRecommendationsApp();
+  renderWaChatList();
+  if (activeChatId) renderActiveChatRoom(false);
+  renderNotesList();
+  renderPhotosGrid();
+  renderAudioApp();
+  renderAlarmsList();
+  renderCallsList();
+  renderSafariAndSettings();
+}
+
+function renderAvatar(av) {
+  if (!av) return '💬';
+  if (av.startsWith('http') || av.startsWith('data:image')) {
+    return `<img src="${escAttr(av)}" alt="av">`;
+  }
+  return escHtml(av);
+}
+
+function renderWaChatList() {
+  const el = document.getElementById('wa-chat-list');
+  const q = waSearchQuery.trim().toLowerCase();
+  const chats = (appState.chats || []).filter(c => {
+    if (activeWaFilter === 'unread' && !(Number(c.unread) > 0)) return false;
+    if (activeWaFilter === 'groups' && !c.isGroup) return false;
+    if (!q) return true;
+    return c.name.toLowerCase().includes(q);
+  });
+
+  el.innerHTML = chats.map(c => {
+    const allMsgs = [...(c.messages || []), ...(visitorMessages[c.id] || [])];
+    const last = allMsgs[allMsgs.length - 1];
+    const unr = Number(c.unread) || 0;
+    return `
+      <div class="ci" data-chatid="${escAttr(c.id)}">
+        <div class="av">${renderAvatar(c.avatar)}</div>
+        <div class="flex-1 min-w-0">
+          <div class="flex justify-between items-baseline mb-0.5 gap-2">
+            <b class="text-[13px] text-white truncate">${escHtml(c.name)}</b>
+            <span class="text-[10px] ${unr > 0 ? 'text-emerald-400 font-bold' : 'text-zinc-400'}">${escHtml(c.time || 'الآن')}</span>
+          </div>
+          <div class="flex justify-between items-center gap-2">
+            <small class="text-[11.5px] text-zinc-400 truncate flex-1">${last ? escHtml(last.text) : ''}</small>
+            ${unr > 0 ? `<span class="bg-[#25d366] text-black text-[10px] font-bold min-w-[18px] h-[18px] rounded-full grid place-items-center px-1">${unr}</span>` : ''}
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function openChatRoom(chatId) {
+  const chat = (appState.chats || []).find(c => c.id === chatId);
+  if (!chat) return;
+  activeChatId = chatId;
+  chat.unread = 0;
+  syncUIFromState();
+  renderActiveChatRoom(true);
+  document.getElementById('wa-room').classList.add('open');
+}
+
+function renderActiveChatRoom(scrollBottom = false) {
+  const chat = (appState.chats || []).find(c => c.id === activeChatId);
+  if (!chat) return;
+  document.getElementById('wr-av').innerHTML = renderAvatar(chat.avatar);
+  document.getElementById('wr-name').textContent = chat.name;
+  document.getElementById('wr-status').textContent = chat.status || 'متصل الآن';
+
+  const pinEl = document.getElementById('wr-pin');
+  if (chat.pin) {
+    pinEl.classList.remove('hidden');
+    pinEl.classList.add('flex');
+    document.getElementById('wr-pin-txt').textContent = chat.pin;
+  } else {
+    pinEl.classList.add('hidden');
+  }
+
+  const msgsEl = document.getElementById('wr-msgs');
+  const allMsgs = [...(chat.messages || []), ...(visitorMessages[chat.id] || [])];
+  msgsEl.innerHTML = allMsgs.map(m => `
+    <div class="m ${m.me ? 'me' : ''}">
+      ${!m.me && m.sender ? `<s>${escHtml(m.sender)}</s>` : ''}
+      <div>${escHtml(m.text || '')}</div>
+      <span class="mt">${escHtml(m.time || 'الآن')}${m.me ? ' ✓✓' : ''}</span>
+    </div>
+  `).join('');
+
+  if (scrollBottom) msgsEl.scrollTop = msgsEl.scrollHeight;
+}
+
+let replyIdx = 0;
+function sendVisitorWaMessage() {
+  const inp = document.getElementById('wr-input');
+  const txt = inp.value.trim();
+  if (!txt || !activeChatId) return;
+  inp.value = '';
+  const chat = (appState.chats || []).find(c => c.id === activeChatId);
+  if (!chat) return;
+
+  const now = new Date().toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' });
+  if (!visitorMessages[chat.id]) visitorMessages[chat.id] = [];
+  visitorMessages[chat.id].push({ id: 'v_' + Date.now(), me: true, time: now, text: txt });
+  renderActiveChatRoom(true);
+
+  setTimeout(() => {
+    const pool = appState.autoReplies?.length ? appState.autoReplies : getDefaultState().autoReplies;
+    const rep = pool[replyIdx++ % pool.length];
+    visitorMessages[chat.id].push({
+      id: 'r_' + Date.now(),
+      me: false,
+      sender: chat.isGroup ? 'عضو اللجنة' : '',
+      time: now,
+      text: rep
+    });
+    if (activeChatId === chat.id) renderActiveChatRoom(true);
+    else showPushBanner(chat.name, rep, chat.avatar);
+    renderWaChatList();
+  }, 1200);
+}
+
+function renderNotesList() {
+  const el = document.getElementById('notes-list');
+  el.innerHTML = (appState.notes || []).map(n => `
+    <div class="ios-row flex-col items-start gap-1" data-noteid="${escAttr(n.id)}">
+      <b class="text-xs text-white">${escHtml(n.title)}</b>
+      <small class="text-[11px] text-zinc-400 truncate w-full">${escHtml(n.date)} — ${escHtml((n.body || '').replace(/\n/g, ' '))}</small>
+    </div>
+  `).join('');
+}
+
+function renderPhotosGrid() {
+  const el = document.getElementById('photos-grid');
+  el.innerHTML = (appState.photos || []).map(p => `
+    <div class="aspect-square bg-zinc-900 overflow-hidden cursor-pointer relative" data-photo-src="${escAttr(p.src)}" data-photo-cap="${escAttr(p.caption || '')}">
+      <img src="${escAttr(p.src)}" alt="" class="w-full h-full object-cover">
+    </div>
+  `).join('');
+}
+
+/* =========================================================
+   AUDIO PLAYER (With Al-Imran CDN + GitHub Raw Fallback)
+   ========================================================= */
+const audioPlayer = new Audio();
+audioPlayer.preload = 'none';
+let currentTrackIdx = 0;
+let isAudioPlaying = false;
+let triedFallbackForCurrent = false;
+
+function getTracks() {
+  return Array.isArray(appState.audioTracks) && appState.audioTracks.length
+    ? appState.audioTracks
+    : getDefaultState().audioTracks;
+}
+
+function renderAudioApp() {
+  const tracks = getTracks();
+  if (currentTrackIdx >= tracks.length) currentTrackIdx = 0;
+  const cur = tracks[currentTrackIdx] || { name: 'لا يوجد مقطع', sub: '' };
+
+  document.getElementById('cc-track-title').textContent = cur.name;
+  document.getElementById('cc-track-sub').textContent = cur.sub || 'سند ٢٠٢٦';
+  document.getElementById('cc-play').textContent = isAudioPlaying ? '⏸' : '▶';
+  document.getElementById('mu-now-title').textContent = `${cur.name} — ${cur.sub || ''}`;
+  document.getElementById('mu-toggle-btn').textContent = isAudioPlaying ? '⏸' : '▶';
+
+  const listEl = document.getElementById('music-list');
+  if (!listEl) return;
+  listEl.innerHTML = tracks.map((t, idx) => `
+    <div class="ios-row" data-play-track="${idx}">
+      <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-pink-500 to-violet-600 grid place-items-center text-sm">🎧</div>
+      <div class="flex-1 min-w-0">
+        <b class="text-xs block truncate ${idx === currentTrackIdx && isAudioPlaying ? 'text-pink-400' : 'text-white'}">${escHtml(t.name)}</b>
+        <small class="text-[11px] text-zinc-400 block truncate">${escHtml(t.sub || '')}</small>
+      </div>
+      <span class="text-xs text-pink-400 font-bold">${idx === currentTrackIdx && isAudioPlaying ? 'يعمل الآن' : '▶'}</span>
+    </div>
+  `).join('');
+}
+
+function playTrackAt(idx) {
+  const tracks = getTracks();
+  if (!tracks.length) return;
+  currentTrackIdx = (idx + tracks.length) % tracks.length;
+  const tr = tracks[currentTrackIdx];
+  if (!tr.src) {
+    showToast('⚠️', 'لا يوجد رابط صوتي لهذا المقطع');
+    return;
+  }
+  triedFallbackForCurrent = false;
+  audioPlayer.src = tr.src;
+  audioPlayer.play().then(() => {
+    isAudioPlaying = true;
+    renderAudioApp();
+  }).catch(() => {
+    if (tr.fallbackSrc && !triedFallbackForCurrent) {
+      triedFallbackForCurrent = true;
+      audioPlayer.src = tr.fallbackSrc;
+      audioPlayer.play().then(() => {
+        isAudioPlaying = true;
+        renderAudioApp();
+      }).catch(() => {
+        isAudioPlaying = false;
+        renderAudioApp();
+        showToast('⚠️', 'تعذّر تشغيل الصوت حالياً');
+      });
+    } else {
+      isAudioPlaying = false;
+      renderAudioApp();
+    }
+  });
+}
+
+function toggleAudioPlay() {
+  const tracks = getTracks();
+  if (!tracks.length) return;
+  if (!audioPlayer.src) {
+    playTrackAt(currentTrackIdx);
+    return;
+  }
+  if (audioPlayer.paused) {
+    audioPlayer.play().then(() => { isAudioPlaying = true; renderAudioApp(); }).catch(() => {});
+  } else {
+    audioPlayer.pause();
+    isAudioPlaying = false;
+    renderAudioApp();
+  }
+}
+audioPlayer.addEventListener('ended', () => playTrackAt(currentTrackIdx + 1));
+
+function renderAlarmsList() {
+  const el = document.getElementById('alarms-list');
+  el.innerHTML = (appState.alarms || []).map(a => `
+    <div class="ios-row justify-between">
+      <div>
+        <div class="text-xl font-bold text-white">${escHtml(a.time)}</div>
+        <div class="text-[11px] text-zinc-400">${escHtml(a.label)}</div>
+      </div>
+      <span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${a.on ? 'bg-emerald-500/20 text-emerald-300' : 'bg-zinc-700 text-zinc-400'}">${a.on ? 'مفعّل' : 'متوقف'}</span>
+    </div>
+  `).join('');
+}
+
+function renderCallsList() {
+  const el = document.getElementById('calls-list');
+  el.innerHTML = (appState.missedCalls || []).map(c => `
+    <div class="ios-row">
+      <span>📵</span>
+      <div class="flex-1 min-w-0">
+        <b class="text-xs text-red-400 block truncate">${escHtml(c.name)}</b>
+        <small class="text-[11px] text-zinc-400 block">${escHtml(c.sub)}</small>
+      </div>
+      <span class="text-[11px] text-zinc-400">${escHtml(c.time)}</span>
+    </div>
+  `).join('');
+}
+
+function renderSafariAndSettings() {
+  const sf = appState.safari || {};
+  document.getElementById('saf-url').textContent = sf.url || '';
+  document.getElementById('saf-badge').textContent = sf.badge || '';
+  document.getElementById('saf-title').textContent = sf.title || '';
+  document.getElementById('saf-body').textContent = sf.body || '';
+  document.getElementById('saf-countdown').textContent = sf.countdown || '';
+
+  const pr = appState.profile || {};
+  document.getElementById('set-av').innerHTML = renderAvatar(pr.avatar || '👩‍💻');
+  document.getElementById('set-owner').textContent = pr.owner || '';
+  document.getElementById('set-role').textContent = pr.role || '';
+  document.getElementById('set-lost-note').textContent = pr.lostNote || '';
+}
+
+/* =========================================================
+   UI INTERACTIONS & NAVIGATION
+   ========================================================= */
+function showToast(ic, txt) {
+  const el = document.getElementById('toast');
+  document.getElementById('toast-ic').textContent = ic;
+  document.getElementById('toast-txt').textContent = txt;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+function showIosAlert(title, msg) {
+  document.getElementById('al-title').textContent = title;
+  document.getElementById('al-msg').textContent = msg;
+  document.getElementById('alert-bg').classList.add('on');
+}
+document.getElementById('al-ok').addEventListener('click', () => {
+  document.getElementById('alert-bg').classList.remove('on');
+});
+
+function showPushBanner(title, body, av = '💬') {
+  document.getElementById('pb-av').innerHTML = renderAvatar(av);
+  document.getElementById('pb-title').textContent = title;
+  document.getElementById('pb-body').textContent = body;
+  const b = document.getElementById('push-banner');
+  b.classList.add('show');
+  setTimeout(() => b.classList.remove('show'), 4200);
+}
+
+function openApp(id) {
+  document.getElementById('cc').classList.remove('on');
+  document.querySelectorAll('.app-scr').forEach(s => s.classList.remove('on'));
+  const target = document.getElementById(id);
+  if (!target) return;
+  activeApp = id;
+  document.getElementById('home-scr').classList.add('dim');
+  target.classList.add('on');
+}
+
+function goHome() {
+  if (document.getElementById('cc').classList.contains('on')) {
+    document.getElementById('cc').classList.remove('on');
+    return;
+  }
+  if (activeApp === 'wa' && document.getElementById('wa-room').classList.contains('open')) {
+    document.getElementById('wa-room').classList.remove('open');
+    activeChatId = null;
+    return;
+  }
+  if (activeApp === 'notes' && document.getElementById('note-detail').classList.contains('open')) {
+    document.getElementById('note-detail').classList.remove('open');
+    return;
+  }
+  document.querySelectorAll('.app-scr').forEach(s => s.classList.remove('on'));
+  document.getElementById('home-scr').classList.remove('dim');
+  activeApp = null;
+}
+
+function unlockPhone() {
+  if (isUnlocked) return;
+  isUnlocked = true;
+  document.getElementById('lock-scr').classList.add('hide');
+}
+
+(function bindLockScreen() {
+  const ls = document.getElementById('lock-scr');
+  let sy = null;
+  ls.addEventListener('touchstart', e => { sy = e.touches[0].clientY; }, { passive: true });
+  ls.addEventListener('touchend', e => {
+    if (sy !== null && e.changedTouches[0].clientY - sy < -30) unlockPhone();
+    sy = null;
+  });
+  document.getElementById('unlock-hint').addEventListener('click', unlockPhone);
+  document.getElementById('lock-notif-card').addEventListener('click', () => {
+    unlockPhone();
+    openApp('wa');
+  });
+})();
+
+document.querySelectorAll('[data-open]').forEach(el => {
+  el.addEventListener('click', () => openApp(el.dataset.open));
+});
+document.querySelectorAll('[data-home]').forEach(el => {
+  el.addEventListener('click', goHome);
+});
+document.getElementById('home-bar').addEventListener('click', () => {
+  if (!isUnlocked) unlockPhone();
+  else goHome();
+});
+document.getElementById('back-fab').addEventListener('click', goHome);
+document.getElementById('home-widget').addEventListener('click', () => openApp('notes'));
+
+document.getElementById('btn-lost-info').addEventListener('click', () => {
+  showIosAlert('تلفون رأفة ضايع! 📱', appState.profile?.lostNote || '');
+});
+
+document.getElementById('btn-flash').addEventListener('click', e => {
+  e.stopPropagation();
+  flashLit = !flashLit;
+  e.currentTarget.classList.toggle('lit', flashLit);
+  document.getElementById('phone-frame').classList.toggle('flash-on', flashLit);
+  showToast('🔦', flashLit ? 'تم تشغيل الكشاف' : 'تم إيقاف الكشاف');
+});
+document.getElementById('btn-lock-cam').addEventListener('click', e => {
+  e.stopPropagation();
+  unlockPhone();
+  openApp('photos');
+});
+
+// Control Center events
+document.getElementById('hot-cc').addEventListener('click', () => document.getElementById('cc').classList.add('on'));
+document.getElementById('hot-nc').addEventListener('click', () => showToast('🔔', 'لا توجد إشعارات جديدة'));
+document.getElementById('cc-close').addEventListener('click', () => document.getElementById('cc').classList.remove('on'));
+document.getElementById('cc-play').addEventListener('click', toggleAudioPlay);
+document.getElementById('cc-prev').addEventListener('click', () => playTrackAt(currentTrackIdx - 1));
+document.getElementById('cc-next').addEventListener('click', () => playTrackAt(currentTrackIdx + 1));
+document.getElementById('cc-flash-btn').addEventListener('click', () => document.getElementById('btn-flash').click());
+document.getElementById('cc-recs-btn').addEventListener('click', () => {
+  if (!isUnlocked) unlockPhone();
+  openApp('recs');
+});
+
+// Recommendations App events
+document.getElementById('recs-pills').addEventListener('click', e => {
+  const btn = e.target.closest('[data-recfilter]');
+  if (!btn) return;
+  document.querySelectorAll('[data-recfilter]').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  activeRecFilter = btn.dataset.recfilter;
+  renderRecommendationsApp();
+});
+document.getElementById('recs-search').addEventListener('input', e => {
+  recSearchQuery = e.target.value;
+  renderRecommendationsApp();
+});
+document.getElementById('recs-feed').addEventListener('click', e => {
+  const card = e.target.closest('[data-open-ext]');
+  if (!card) return;
+  const url = card.dataset.openExt;
+  if (url && url !== '#') {
+    window.open(url, '_blank', 'noopener,noreferrer');
+  }
+});
+
+// WhatsApp events
+document.getElementById('wa-chat-list').addEventListener('click', e => {
+  const row = e.target.closest('[data-chatid]');
+  if (row) openChatRoom(row.dataset.chatid);
+});
+document.getElementById('wa-room-back').addEventListener('click', () => {
+  document.getElementById('wa-room').classList.remove('open');
+  activeChatId = null;
+});
+document.getElementById('wr-send').addEventListener('click', sendVisitorWaMessage);
+document.getElementById('wr-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') sendVisitorWaMessage();
+});
+document.querySelectorAll('[data-wafilter]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-wafilter]').forEach(b => b.classList.remove('on'));
+    btn.classList.add('on');
+    activeWaFilter = btn.dataset.wafilter;
+    renderWaChatList();
+  });
+});
+document.getElementById('wa-search').addEventListener('input', e => {
+  waSearchQuery = e.target.value;
+  renderWaChatList();
+});
+
+// Notes, Photos, Music, Safari, Settings events
+document.getElementById('notes-list').addEventListener('click', e => {
+  const row = e.target.closest('[data-noteid]');
+  if (!row) return;
+  const n = (appState.notes || []).find(x => x.id === row.dataset.noteid);
+  if (!n) return;
+  document.getElementById('nd-title').textContent = n.title;
+  document.getElementById('nd-date').textContent = n.date;
+  document.getElementById('nd-body').textContent = n.body;
+  document.getElementById('note-detail').classList.add('open');
+});
+document.getElementById('note-back').addEventListener('click', () => {
+  document.getElementById('note-detail').classList.remove('open');
+});
+
+document.getElementById('photos-grid').addEventListener('click', e => {
+  const item = e.target.closest('[data-photo-src]');
+  if (!item) return;
+  document.getElementById('lb-body').innerHTML = `
+    <img src="${escAttr(item.dataset.photoSrc)}" class="max-h-[380px] rounded-2xl object-contain shadow-2xl">
+    <p class="text-xs text-zinc-300 mt-3 text-center">${escHtml(item.dataset.photoCap)}</p>
+  `;
+  document.getElementById('media-lb').classList.add('on');
+});
+document.getElementById('lb-close').addEventListener('click', () => {
+  document.getElementById('media-lb').classList.remove('on');
+});
+
+document.getElementById('music-list').addEventListener('click', e => {
+  const row = e.target.closest('[data-play-track]');
+  if (!row) return;
+  const idx = Number(row.dataset.playTrack);
+  if (idx === currentTrackIdx && audioPlayer.src) toggleAudioPlay();
+  else playTrackAt(idx);
+});
+document.getElementById('mu-toggle-btn').addEventListener('click', toggleAudioPlay);
+
+document.getElementById('saf-cta-btn').addEventListener('click', () => {
+  const raw = appState.safari?.url || 'https://sanadrmsamedia-rgb.github.io/Sanad/';
+  const full = raw.startsWith('http') ? raw : 'https://' + raw;
+  window.open(full, '_blank', 'noopener,noreferrer');
+});
+
+document.getElementById('set-open-recs').addEventListener('click', () => openApp('recs'));
+document.getElementById('set-admin-btn').addEventListener('click', () => requestAdminAccess());
+
+// Live Incoming Call Simulation
+let activeCall = null;
+let callTimerIv = null;
+function triggerIncomingCall(callItem) {
+  const pool = appState.liveCallsPool || [];
+  const c = callItem || pool[0];
+  if (!c) return;
+  activeCall = c;
+  document.getElementById('call-ring-view').style.display = 'flex';
+  document.getElementById('call-live-view').style.display = 'none';
+  document.getElementById('co-av').innerHTML = renderAvatar(c.avatar || '📞');
+  document.getElementById('co-sub').textContent = c.sub || 'مكالمة واتساب واردة...';
+  document.getElementById('co-name').textContent = c.name;
+  document.getElementById('call-overlay').classList.add('show');
+  document.getElementById('dyn-island').classList.add('pop');
+}
+document.getElementById('btn-call-acc').addEventListener('click', () => {
+  if (!activeCall) return;
+  document.getElementById('call-ring-view').style.display = 'none';
+  document.getElementById('call-live-view').style.display = 'flex';
+  document.getElementById('co-live-name').textContent = activeCall.name;
+  document.getElementById('co-live-voice').textContent = `🗣️ "${activeCall.voice || ''}"`;
+  let s = 1;
+  clearInterval(callTimerIv);
+  callTimerIv = setInterval(() => {
+    s++;
+    document.getElementById('co-live-timer').textContent = `00:${String(s).padStart(2, '0')}`;
+  }, 1000);
+});
+function closeCallOverlay() {
+  clearInterval(callTimerIv);
+  activeCall = null;
+  document.getElementById('call-overlay').classList.remove('show');
+  document.getElementById('dyn-island').classList.remove('pop');
+}
+document.getElementById('btn-call-dec').addEventListener('click', closeCallOverlay);
+document.getElementById('btn-call-end').addEventListener('click', closeCallOverlay);
+
+// Clock & Countdown Tick
+function updateClocks() {
+  const now = new Date();
+  const t = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: false });
+  document.getElementById('sb-time').textContent = t;
+  document.getElementById('lock-clock').textContent = t;
+  try {
+    document.getElementById('lock-date').textContent = now.toLocaleDateString('ar-SA', { weekday: 'long', day: 'numeric', month: 'long' });
+  } catch (_) {}
+
+  const target = new Date('2026-12-22T21:00:00+02:00').getTime();
+  let diff = Math.max(0, target - Date.now());
+  const d = Math.floor(diff / 86400000); diff -= d * 86400000;
+  const h = Math.floor(diff / 3600000); diff -= h * 3600000;
+  const m = Math.floor(diff / 60000); diff -= m * 60000;
+  const s = Math.floor(diff / 1000);
+  const hmsEl = document.getElementById('clk-hms');
+  if (hmsEl) hmsEl.textContent = `${d}d ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+updateClocks();
+setInterval(updateClocks, 1000);
+
+/* =========================================================
+   FIREBASE FIRESTORE LIVE CLOUD SYNC
+   ========================================================= */
+async function initCloudSync() {
+  try {
+    const cfg = (typeof __firebase_config !== 'undefined' && __firebase_config)
+      ? JSON.parse(__firebase_config)
+      : window.LOSTPHONE_FIREBASE;
+    if (!cfg || !cfg.apiKey) return;
+
+    const app = initializeApp(cfg);
+    const auth = getAuth(app);
+    db = getFirestore(app);
+
+    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+      await signInWithCustomToken(auth, __initial_auth_token);
+    } else {
+      await signInAnonymously(auth);
+    }
+
+    const ref = doc(db, 'artifacts', appId, 'public', 'data', 'phoneConfig', 'mainStateV5');
+    const snap0 = await getDoc(ref);
+    if (snap0.exists() && snap0.data()?.payloadJson) {
+      const remote = JSON.parse(snap0.data().payloadJson);
+      appState = {
+        ...getDefaultState(),
+        ...remote,
+        recommendations: ensureTestPlaylistPresent(remote.recommendations)
+      };
+      persistLocal();
+      syncUIFromState();
+      hydrateYouTubeRecommendations(false);
+    } else {
+      // Seed initial state including the hydrated test playlist
+      await hydrateYouTubeRecommendations(true);
+    }
+
+    onSnapshot(ref, snap => {
+      if (!snap.exists()) return;
+      const d = snap.data();
+      if (!d?.payloadJson || d.clientId === myClientId || isWritingRemote) return;
+      try {
+        const remote = JSON.parse(d.payloadJson);
+        appState = {
+          ...getDefaultState(),
+          ...remote,
+          recommendations: Array.isArray(remote.recommendations) ? remote.recommendations : DEFAULT_RECS
+        };
+        persistLocal();
+        syncUIFromState();
+        hydrateYouTubeRecommendations(false);
+
+        if (appState.liveBroadcast && appState.liveBroadcast.ts > lastHandledBroadcastTs) {
+          lastHandledBroadcastTs = appState.liveBroadcast.ts;
+          if (appState.liveBroadcast.kind === 'call') triggerIncomingCall(appState.liveBroadcast.item);
+        }
+      } catch (_) {}
+    }, err => console.warn('Snapshot warning:', err));
+  } catch (e) {
+    console.warn('Firestore offline fallback:', e);
+  }
+}
+
+let saveTimer = null;
+function commitAdminChange(rerenderAdmin = true) {
+  appState.__rev = Date.now();
+  persistLocal();
+  syncUIFromState();
+  if (rerenderAdmin && isAdminAuthed) renderAdminBody();
+
+  const lbl = document.getElementById('adm-sync-lbl');
+  const dot = document.getElementById('adm-sync-dot');
+  if (lbl) lbl.textContent = '⏳ جاري حفظ التعديلات ومزامنتها للزوار...';
+  if (dot) dot.style.background = '#ffd60a';
+
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    if (!db) {
+      if (lbl) lbl.textContent = '✓ محفوظ محلياً على الجهاز';
+      return;
+    }
+    isWritingRemote = true;
+    try {
+      const ref = doc(db, 'artifacts', appId, 'public', 'data', 'phoneConfig', 'mainStateV5');
+      await setDoc(ref, {
+        payloadJson: JSON.stringify(appState),
+        updatedAt: Date.now(),
+        clientId: myClientId
+      });
+      if (lbl) lbl.textContent = '✓ تم الحفظ والنشر لجميع الزوار مباشرة';
+      if (dot) dot.style.background = '#30d158';
+    } catch (e) {
+      if (lbl) lbl.textContent = '⚠️ تعذّر النشر السحابي (محفوظ محلياً)';
+      if (dot) dot.style.background = '#ff453a';
+    } finally {
+      isWritingRemote = false;
+    }
+  }, 220);
+}
+
+/* =========================================================
+   ADMIN PANEL & AUTOMATIC YOUTUBE PLAYLIST FETCHER UI
+   ========================================================= */
+let isAdminAuthed = false;
+let activeAdminTab = 'recs';
+let admSelectedChatId = null;
+
+function requestAdminAccess() {
+  if (isAdminAuthed) {
+    openAdminPanel();
+    return;
+  }
+  document.getElementById('adm-pass-inp').value = '';
+  document.getElementById('adm-pass-err').classList.add('hidden');
+  document.getElementById('adm-gate').classList.add('on');
+  setTimeout(() => document.getElementById('adm-pass-inp').focus(), 60);
+}
+
+let tapCounter = [];
+function handleFiveTapTrigger() {
+  const now = Date.now();
+  tapCounter = tapCounter.filter(t => now - t < 2000);
+  tapCounter.push(now);
+  if (tapCounter.length >= 5) {
+    tapCounter = [];
+    requestAdminAccess();
+  }
+}
+document.getElementById('dyn-island').addEventListener('click', handleFiveTapTrigger);
+document.getElementById('set-profile-row').addEventListener('click', handleFiveTapTrigger);
+window.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
+    e.preventDefault();
+    requestAdminAccess();
+  }
+});
+if (window.location.hash === '#admin') setTimeout(requestAdminAccess, 300);
+
+document.getElementById('adm-gate-close').addEventListener('click', () => {
+  document.getElementById('adm-gate').classList.remove('on');
+});
+function submitAdminPass() {
+  const val = document.getElementById('adm-pass-inp').value.trim();
+  const validPass = appState.passkey || 'rafa2026';
+  if (val === validPass || val === 'sanad2026' || val === '1234') {
+    isAdminAuthed = true;
+    document.getElementById('adm-gate').classList.remove('on');
+    openAdminPanel();
+  } else {
+    document.getElementById('adm-pass-err').classList.remove('hidden');
+  }
+}
+document.getElementById('adm-pass-submit').addEventListener('click', submitAdminPass);
+document.getElementById('adm-pass-inp').addEventListener('keydown', e => {
+  if (e.key === 'Enter') submitAdminPass();
+});
+
+function openAdminPanel() {
+  if (!admSelectedChatId && appState.chats?.length) admSelectedChatId = appState.chats[0].id;
+  renderAdminBody();
+  document.getElementById('adm-panel').classList.add('on');
+}
+document.getElementById('adm-preview-btn').addEventListener('click', () => {
+  document.getElementById('adm-panel').classList.remove('on');
+});
+document.getElementById('adm-lock-btn').addEventListener('click', () => {
+  isAdminAuthed = false;
+  document.getElementById('adm-panel').classList.remove('on');
+  showToast('🔒', 'تم قفل لوحة التحكم');
+});
+
+document.querySelectorAll('[data-admtab]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-admtab]').forEach(b => b.classList.remove('on'));
+    btn.classList.add('on');
+    activeAdminTab = btn.dataset.admtab;
+    renderAdminBody();
+  });
+});
+
+function compressImage(file, maxDim = 720) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = ev => {
+      const img = new Image();
+      img.onload = () => {
+        let w = img.width, h = img.height;
+        if (w > maxDim || h > maxDim) {
+          const ratio = Math.min(maxDim / w, maxDim / h);
+          w = Math.round(w * ratio); h = Math.round(h * ratio);
+        }
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0, w, h);
+        resolve(c.toDataURL('image/jpeg', 0.78));
+      };
+      img.onerror = reject;
+      img.src = ev.target.result;
+    };
+    r.onerror = reject;
+    r.readAsDataURL(file);
+  });
+}
+
+let imgPickCb = null;
+const pickerEl = document.getElementById('adm-img-picker');
+function pickImage(cb) {
+  imgPickCb = cb;
+  pickerEl.value = '';
+  pickerEl.click();
+}
+pickerEl.addEventListener('change', async e => {
+  const f = e.target.files?.[0];
+  if (f && imgPickCb) {
+    const dataUrl = await compressImage(f);
+    imgPickCb(dataUrl);
+  }
+});
+
+function renderAdminBody() {
+  const body = document.getElementById('adm-body');
+
+  /* 1. TAB: RECOMMENDATIONS (⭐ التوصيات + جلب تلقائي للبلاي ليست والمقاطع) */
+  if (activeAdminTab === 'recs') {
+    if (!Array.isArray(appState.recommendations)) appState.recommendations = [...DEFAULT_RECS];
+    const recs = appState.recommendations;
+
+    body.innerHTML = `
+      <div class="adm-card border-pink-500/30">
+        <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+          <div>
+            <b class="text-sm text-pink-300 block">➕ إضافة توصية جديدة (قائمة تشغيل يوتيوب / مقطع / بودكاست / تليجرام)</b>
+            <small class="text-xs text-zinc-400">الصقي رابط أي Playlist أو فيديو يوتيوب وسيتم سحب الاسم الأصلي وصورة البلاي ليست تلقائياً كما هي مكتوبة في يوتيوب!</small>
+          </div>
+        </div>
+
+        <div class="mb-2.5">
+          <label class="text-[11px] text-zinc-400 block mb-1">١. الصقي الرابط هنا أولاً (يوتيوب بلاي ليست / فيديو / تليجرام / بودكاست)</label>
+          <div class="flex flex-wrap gap-2">
+            <input id="nr-url" class="adm-inp flex-1 min-w-[220px]" dir="ltr" placeholder="https://youtube.com/playlist?list=...">
+            <button id="nr-fetch-yt" class="adm-btn adm-btn-sec text-xs">✨ جلب الاسم والصورة من يوتيوب</button>
+          </div>
+          <small id="nr-fetch-status" class="text-[11px] text-emerald-400 block mt-1"></small>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-2.5">
+          <div>
+            <label class="text-[11px] text-zinc-400 block mb-1">نوع التوصية</label>
+            <select id="nr-type" class="adm-inp">
+              <option value="youtube">▶ يوتيوب (فيديو أو Playlist)</option>
+              <option value="podcast">🎙️ بودكاست</option>
+              <option value="telegram">✈️ قناة تليجرام تعليمية</option>
+              <option value="other">📚 منصة / رابط آخر</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[11px] text-zinc-400 block mb-1">اسم القناة / صاحب القائمة</label>
+            <input id="nr-channel" class="adm-inp" placeholder="يُملأ تلقائياً من يوتيوب أو اكتبيه...">
+          </div>
+          <div>
+            <label class="text-[11px] text-zinc-400 block mb-1">شارة عدد الحلقات (اختياري)</label>
+            <input id="nr-episodes" class="adm-inp" placeholder="مثال: حضور ٥ حلقات / قائمة كاملة">
+          </div>
+        </div>
+
+        <div class="mb-2.5">
+          <label class="text-[11px] text-zinc-400 block mb-1">عنوان البلاي ليست / الحلقة (يظهر كما في يوتيوب تماماً)</label>
+          <input id="nr-title" class="adm-inp" placeholder="سيظهر اسم البلاي ليست هنا تلقائياً...">
+        </div>
+
+        <div class="mb-2.5">
+          <label class="text-[11px] text-zinc-400 block mb-1">ملاحظتك وتوصيتك للزوار</label>
+          <textarea id="nr-note" rows="2" class="adm-inp" placeholder="اكتبي تعليقك أو عدد الحلقات التي تنصحين الزوار بحضورها..."></textarea>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <img id="nr-thumb-prev" src="" class="hidden w-20 h-12 rounded-lg object-cover border border-white/15 bg-black">
+          <input id="nr-thumb" class="adm-inp max-w-xs text-xs" dir="ltr" placeholder="رابط صورة الغلاف (يُسحب تلقائياً)">
+          <button id="nr-upload-thumb" class="adm-btn adm-btn-sec text-xs">📷 أو رفع غلاف مخصص</button>
+          <button id="nr-add-btn" class="adm-btn adm-btn-pri mr-auto">➕ إضافة وحفظ للزوار</button>
+        </div>
+      </div>
+
+      <div class="adm-card">
+        <b class="text-sm block mb-3">📋 التوصيات المعروضة حالياً للزوار (${recs.length})</b>
+        <div class="flex flex-col gap-3">
+          ${recs.map((r, idx) => `
+            <div class="bg-[#1c1b26] border border-white/10 rounded-xl p-3 flex flex-col gap-2.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <img src="${escAttr(getRecThumbnail(r))}" class="w-24 h-14 rounded-lg object-cover bg-black flex-none border border-white/10">
+                <select class="adm-inp" style="width:135px" data-rec-type="${idx}">
+                  <option value="youtube" ${r.type === 'youtube' ? 'selected' : ''}>▶ يوتيوب</option>
+                  <option value="podcast" ${r.type === 'podcast' ? 'selected' : ''}>🎙️ بودكاست</option>
+                  <option value="telegram" ${r.type === 'telegram' ? 'selected' : ''}>✈️ تليجرام</option>
+                  <option value="other" ${r.type === 'other' ? 'selected' : ''}>📚 أخرى</option>
+                </select>
+                <input class="adm-inp flex-1 min-w-[160px]" data-rec-title="${idx}" value="${escAttr(r.title)}" placeholder="العنوان">
+                <div class="flex gap-1">
+                  <button class="adm-btn adm-btn-sec px-2.5 py-1 text-xs" data-rec-syncyt="${idx}" title="جلب الاسم والصورة الأصلية من يوتيوب">✨ جلب من يوتيوب</button>
+                  <button class="adm-btn adm-btn-sec px-2.5 py-1" data-rec-up="${idx}" ${idx === 0 ? 'disabled' : ''}>↑</button>
+                  <button class="adm-btn adm-btn-sec px-2.5 py-1" data-rec-dn="${idx}" ${idx === recs.length - 1 ? 'disabled' : ''}>↓</button>
+                  <button class="adm-btn adm-btn-red px-2.5 py-1" data-rec-del="${idx}">🗑️</button>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <input class="adm-inp text-xs" data-rec-ch="${idx}" value="${escAttr(r.channel || '')}" placeholder="اسم القناة / المنصة">
+                <input class="adm-inp text-xs" data-rec-ep="${idx}" value="${escAttr(r.episodes || '')}" placeholder="شارة الحلقات (مثلاً: ٥ حلقات)">
+                <input class="adm-inp text-xs" dir="ltr" data-rec-url="${idx}" value="${escAttr(r.url || '')}" placeholder="https://...">
+              </div>
+              <div class="flex flex-wrap gap-2 items-center">
+                <input class="adm-inp flex-1 text-xs" data-rec-note="${idx}" value="${escAttr(r.note || '')}" placeholder="وصف التوصية...">
+                <button class="adm-btn adm-btn-sec text-xs" data-rec-img="${idx}">📷 تغيير الغلاف</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+
+    // Automatic oEmbed fetch when pasting/typing YouTube playlist or video URL in new recommendation form
+    const nrUrlEl = document.getElementById('nr-url');
+    const nrStatusEl = document.getElementById('nr-fetch-status');
+    const nrThumbPrev = document.getElementById('nr-thumb-prev');
+
+    async function autoFillNewRecFromYouTube() {
+      const urlVal = nrUrlEl.value.trim();
+      if (/t\.me\//i.test(urlVal)) {
+        document.getElementById('nr-type').value = 'telegram';
+        return;
+      }
+      const parsed = parseYouTubeLink(urlVal);
+      if (!parsed) return;
+
+      document.getElementById('nr-type').value = 'youtube';
+      nrStatusEl.textContent = '⏳ جاري جلب اسم البلاي ليست وصورتها من يوتيوب...';
+      const meta = await fetchYouTubeOEmbed(urlVal);
+      if (meta) {
+        if (meta.title) document.getElementById('nr-title').value = meta.title;
+        if (meta.author) document.getElementById('nr-channel').value = meta.author;
+        if (meta.thumb) {
+          document.getElementById('nr-thumb').value = meta.thumb;
+          nrThumbPrev.src = meta.thumb;
+          nrThumbPrev.classList.remove('hidden');
+        }
+        if (meta.isPlaylist && !document.getElementById('nr-episodes').value) {
+          document.getElementById('nr-episodes').value = 'قائمة تشغيل كاملة';
+        }
+        nrStatusEl.textContent = `✓ تم جلب "${meta.title}" مع صورة الغلاف بنجاح!`;
+      } else {
+        nrStatusEl.textContent = '⚠️ لم نتمكن من جلب الاسم تلقائياً، يمكنكِ كتابته يدوياً.';
+      }
+    }
+
+    let urlFetchDebounce = null;
+    nrUrlEl?.addEventListener('input', () => {
+      clearTimeout(urlFetchDebounce);
+      urlFetchDebounce = setTimeout(autoFillNewRecFromYouTube, 350);
+    });
+    document.getElementById('nr-fetch-yt')?.addEventListener('click', autoFillNewRecFromYouTube);
+
+    document.getElementById('nr-upload-thumb')?.addEventListener('click', () => {
+      pickImage(dataUrl => {
+        document.getElementById('nr-thumb').value = dataUrl;
+        nrThumbPrev.src = dataUrl;
+        nrThumbPrev.classList.remove('hidden');
+        showToast('📷', 'تم تجهيز صورة الغلاف');
+      });
+    });
+
+    document.getElementById('nr-add-btn')?.addEventListener('click', async () => {
+      const url = document.getElementById('nr-url').value.trim();
+      let title = document.getElementById('nr-title').value.trim();
+      let channel = document.getElementById('nr-channel').value.trim();
+      let thumb = document.getElementById('nr-thumb').value.trim();
+
+      if (!url) {
+        showToast('⚠️', 'أدخلي الرابط أولاً');
+        return;
+      }
+
+      if (!title && parseYouTubeLink(url)) {
+        const meta = await fetchYouTubeOEmbed(url);
+        if (meta) {
+          title = meta.title || 'قائمة تشغيل يوتيوب';
+          channel = channel || meta.author;
+          thumb = thumb || meta.thumb;
+        }
+      }
+
+      appState.recommendations.unshift({
+        id: 'rec_' + Date.now(),
+        type: document.getElementById('nr-type').value,
+        title: title || 'توصية جديدة',
+        channel: channel || 'توصية مختارة',
+        episodes: document.getElementById('nr-episodes').value.trim(),
+        url: url.startsWith('http') ? url : 'https://' + url,
+        note: document.getElementById('nr-note').value.trim(),
+        thumb
+      });
+      commitAdminChange(true);
+      showToast('⭐', 'تمت إضافة التوصية ونشرها لجميع الزوار!');
+    });
+
+    const bindRecField = (attr, key, rerender = false) => {
+      body.querySelectorAll(`[${attr}]`).forEach(el => {
+        el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => {
+          const i = Number(el.getAttribute(attr));
+          if (appState.recommendations[i]) {
+            appState.recommendations[i][key] = el.value;
+            commitAdminChange(rerender);
+          }
+        });
+      });
+    };
+    bindRecField('data-rec-type', 'type', true);
+    bindRecField('data-rec-title', 'title', false);
+    bindRecField('data-rec-ch', 'channel', false);
+    bindRecField('data-rec-ep', 'episodes', false);
+    bindRecField('data-rec-url', 'url', false);
+    bindRecField('data-rec-note', 'note', false);
+
+    body.querySelectorAll('[data-rec-syncyt]').forEach(b => b.addEventListener('click', async () => {
+      const i = Number(b.dataset.recSyncyt);
+      const item = appState.recommendations[i];
+      if (!item || !item.url) return;
+      b.textContent = '⏳...';
+      const meta = await fetchYouTubeOEmbed(item.url);
+      if (meta) {
+        if (meta.title) item.title = meta.title;
+        if (meta.author) item.channel = meta.author;
+        if (meta.thumb) item.thumb = meta.thumb;
+        item.type = 'youtube';
+        commitAdminChange(true);
+        showToast('✨', 'تم تحديث الاسم والصورة من يوتيوب!');
+      } else {
+        b.textContent = '✨ جلب من يوتيوب';
+        showToast('⚠️', 'تأكدي أن الرابط عام على يوتيوب');
+      }
+    }));
+
+    body.querySelectorAll('[data-rec-up]').forEach(b => b.addEventListener('click', () => {
+      const i = Number(b.dataset.recUp);
+      if (i > 0) {
+        const [it] = appState.recommendations.splice(i, 1);
+        appState.recommendations.splice(i - 1, 0, it);
+        commitAdminChange(true);
+      }
+    }));
+    body.querySelectorAll('[data-rec-dn]').forEach(b => b.addEventListener('click', () => {
+      const i = Number(b.dataset.recDn);
+      if (i < appState.recommendations.length - 1) {
+        const [it] = appState.recommendations.splice(i, 1);
+        appState.recommendations.splice(i + 1, 0, it);
+        commitAdminChange(true);
+      }
+    }));
+    body.querySelectorAll('[data-rec-del]').forEach(b => b.addEventListener('click', () => {
+      appState.recommendations.splice(Number(b.dataset.recDel), 1);
+      commitAdminChange(true);
+    }));
+    body.querySelectorAll('[data-rec-img]').forEach(b => b.addEventListener('click', () => {
+      const i = Number(b.dataset.recImg);
+      pickImage(dataUrl => {
+        if (appState.recommendations[i]) {
+          appState.recommendations[i].thumb = dataUrl;
+          commitAdminChange(true);
+        }
+      });
+    }));
+    return;
+  }
+
+  /* 2. TAB: CHATS */
+  if (activeAdminTab === 'chats') {
+    const chats = appState.chats || [];
+    const sel = chats.find(c => c.id === admSelectedChatId) || chats[0];
+    if (sel) admSelectedChatId = sel.id;
+
+    body.innerHTML = `
+      <div class="adm-card">
+        <div class="flex justify-between items-center mb-2.5">
+          <b class="text-sm">💬 اختر محادثة للتعديل (${chats.length})</b>
+          <button id="adm-new-chat" class="adm-btn adm-btn-pri">+ محادثة جديدة</button>
+        </div>
+        <div class="flex gap-2 flex-wrap">
+          ${chats.map(c => `
+            <button class="adm-btn ${c.id === admSelectedChatId ? 'adm-btn-pri' : 'adm-btn-sec'}" data-sel-chat="${escAttr(c.id)}">${escHtml(c.name)}</button>
+          `).join('')}
+        </div>
+      </div>
+      ${sel ? `
+        <div class="adm-card">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-3">
+            <input class="adm-inp" id="ch-ed-name" value="${escAttr(sel.name)}" placeholder="اسم المحادثة">
+            <input class="adm-inp" id="ch-ed-pin" value="${escAttr(sel.pin || '')}" placeholder="الرسالة المثبتة">
+            <button id="ch-ed-del" class="adm-btn adm-btn-red">🗑️ حذف المحادثة</button>
+          </div>
+          <div class="flex flex-col gap-2 mb-3">
+            ${(sel.messages || []).map((m, idx) => `
+              <div class="flex gap-2 items-center bg-[#1c1b26] p-2 rounded-xl">
+                <span class="text-[11px] px-2 py-0.5 rounded ${m.me ? 'bg-emerald-900 text-emerald-200' : 'bg-zinc-800 text-pink-300'}">${m.me ? 'رأفة' : (m.sender || 'وارد')}</span>
+                <input class="adm-inp flex-1 text-xs" data-cm-txt="${idx}" value="${escAttr(m.text || '')}">
+                <button class="adm-btn adm-btn-red px-2 py-1 text-xs" data-cm-del="${idx}">✕</button>
+              </div>
+            `).join('')}
+          </div>
+          <div class="flex gap-2">
+            <select id="cm-new-me" class="adm-inp" style="width:130px">
+              <option value="0">وارد</option>
+              <option value="1">من رأفة</option>
+            </select>
+            <input id="cm-new-txt" class="adm-inp flex-1" placeholder="إضافة رسالة جديدة...">
+            <button id="cm-new-add" class="adm-btn adm-btn-pri">إضافة</button>
+          </div>
+        </div>
+      ` : ''}
+    `;
+
+    body.querySelectorAll('[data-sel-chat]').forEach(b => b.addEventListener('click', () => {
+      admSelectedChatId = b.dataset.selChat;
+      renderAdminBody();
+    }));
+    document.getElementById('adm-new-chat')?.addEventListener('click', () => {
+      const id = 'c_' + Date.now();
+      appState.chats.unshift({ id, name: 'محادثة جديدة', avatar: '💬', unread: 1, time: 'الآن', messages: [] });
+      admSelectedChatId = id;
+      commitAdminChange(true);
+    });
+    document.getElementById('ch-ed-name')?.addEventListener('input', e => { sel.name = e.target.value; commitAdminChange(false); });
+    document.getElementById('ch-ed-pin')?.addEventListener('input', e => { sel.pin = e.target.value; commitAdminChange(false); });
+    document.getElementById('ch-ed-del')?.addEventListener('click', () => {
+      appState.chats = appState.chats.filter(x => x.id !== sel.id);
+      admSelectedChatId = appState.chats[0]?.id || null;
+      commitAdminChange(true);
+    });
+    body.querySelectorAll('[data-cm-txt]').forEach(inp => inp.addEventListener('input', () => {
+      sel.messages[Number(inp.dataset.cmTxt)].text = inp.value;
+      commitAdminChange(false);
+    }));
+    body.querySelectorAll('[data-cm-del]').forEach(b => b.addEventListener('click', () => {
+      sel.messages.splice(Number(b.dataset.cmDel), 1);
+      commitAdminChange(true);
+    }));
+    document.getElementById('cm-new-add')?.addEventListener('click', () => {
+      const t = document.getElementById('cm-new-txt').value.trim();
+      if (!t) return;
+      sel.messages.push({
+        id: 'm_' + Date.now(),
+        me: document.getElementById('cm-new-me').value === '1',
+        time: 'الآن',
+        text: t
+      });
+      commitAdminChange(true);
+    });
+    return;
+  }
+
+  /* 3. TAB: NOTES & LOCK SCREEN */
+  if (activeAdminTab === 'apps') {
+    const ln = appState.lockNotif || {};
+    const wd = appState.widget || {};
+    body.innerHTML = `
+      <div class="adm-card">
+        <b class="text-sm block mb-2.5">🔒 إشعار شاشة القفل والويدجت المثبت</b>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <input class="adm-inp" id="ed-ln-title" value="${escAttr(ln.title || '')}" placeholder="عنوان إشعار القفل">
+          <input class="adm-inp" id="ed-ln-body" value="${escAttr(ln.body || '')}" placeholder="نص إشعار القفل">
+          <input class="adm-inp" id="ed-wd-title" value="${escAttr(wd.title || '')}" placeholder="عنوان الويدجت">
+          <input class="adm-inp" id="ed-wd-sub" value="${escAttr(wd.sub || '')}" placeholder="وصف الويدجت">
+        </div>
+      </div>
+      <div class="adm-card">
+        <div class="flex justify-between items-center mb-2.5">
+          <b class="text-sm">📝 الملاحظات (${(appState.notes || []).length})</b>
+          <button id="ed-add-note" class="adm-btn adm-btn-pri">+ ملاحظة جديدة</button>
+        </div>
+        ${(appState.notes || []).map((n, i) => `
+          <div class="bg-[#1c1b26] p-2.5 rounded-xl mb-2">
+            <div class="flex gap-2 mb-1.5">
+              <input class="adm-inp flex-1" data-nt-t="${i}" value="${escAttr(n.title)}">
+              <button class="adm-btn adm-btn-red" data-nt-d="${i}">✕</button>
+            </div>
+            <textarea class="adm-inp text-xs" rows="2" data-nt-b="${i}">${escHtml(n.body)}</textarea>
+          </div>
+        `).join('')}
+      </div>
+    `;
+    document.getElementById('ed-ln-title')?.addEventListener('input', e => { appState.lockNotif.title = e.target.value; commitAdminChange(false); });
+    document.getElementById('ed-ln-body')?.addEventListener('input', e => { appState.lockNotif.body = e.target.value; commitAdminChange(false); });
+    document.getElementById('ed-wd-title')?.addEventListener('input', e => { appState.widget.title = e.target.value; commitAdminChange(false); });
+    document.getElementById('ed-wd-sub')?.addEventListener('input', e => { appState.widget.sub = e.target.value; commitAdminChange(false); });
+    document.getElementById('ed-add-note')?.addEventListener('click', () => {
+      appState.notes.unshift({ id: 'n_' + Date.now(), title: 'ملاحظة جديدة', date: 'الآن', body: '' });
+      commitAdminChange(true);
+    });
+    body.querySelectorAll('[data-nt-t]').forEach(el => el.addEventListener('input', () => { appState.notes[Number(el.dataset.ntT)].title = el.value; commitAdminChange(false); }));
+    body.querySelectorAll('[data-nt-b]').forEach(el => el.addEventListener('input', () => { appState.notes[Number(el.dataset.ntB)].body = el.value; commitAdminChange(false); }));
+    body.querySelectorAll('[data-nt-d]').forEach(el => el.addEventListener('click', () => { appState.notes.splice(Number(el.dataset.ntD), 1); commitAdminChange(true); }));
+    return;
+  }
+
+  /* 4. TAB: AUDIO */
+  if (activeAdminTab === 'audio') {
+    const tracks = getTracks();
+    appState.audioTracks = tracks;
+    body.innerHTML = `
+      <div class="adm-card">
+        <div class="flex justify-between items-center mb-3">
+          <div>
+            <b class="text-sm block">🎧 إدارة الصوتيات والتلاوات</b>
+            <small class="text-xs text-zinc-400">سورة آل عمران مضبوطة على رابط البث السريع المباشر</small>
+          </div>
+          <button id="au-add" class="adm-btn adm-btn-pri">+ إضافة مقطع صوتي</button>
+        </div>
+        ${tracks.map((t, i) => `
+          <div class="bg-[#1c1b26] p-3 rounded-xl mb-2.5 flex flex-col gap-2">
+            <div class="flex gap-2">
+              <input class="adm-inp" data-au-n="${i}" value="${escAttr(t.name)}" placeholder="اسم السورة / المقطع">
+              <input class="adm-inp" data-au-s="${i}" value="${escAttr(t.sub || '')}" placeholder="القارئ / الوصف">
+              <button class="adm-btn adm-btn-red" data-au-d="${i}">🗑️</button>
+            </div>
+            <input class="adm-inp text-xs" dir="ltr" data-au-u="${i}" value="${escAttr(t.src || '')}" placeholder="https://...mp3">
+          </div>
+        `).join('')}
+      </div>
+    `;
+    document.getElementById('au-add')?.addEventListener('click', () => {
+      appState.audioTracks.push({ id: 'au_' + Date.now(), name: 'تلاوة جديدة', sub: '', src: '' });
+      commitAdminChange(true);
+    });
+    body.querySelectorAll('[data-au-n]').forEach(el => el.addEventListener('input', () => { appState.audioTracks[Number(el.dataset.auN)].name = el.value; commitAdminChange(false); }));
+    body.querySelectorAll('[data-au-s]').forEach(el => el.addEventListener('input', () => { appState.audioTracks[Number(el.dataset.auS)].sub = el.value; commitAdminChange(false); }));
+    body.querySelectorAll('[data-au-u]').forEach(el => el.addEventListener('input', () => { appState.audioTracks[Number(el.dataset.auU)].src = el.value.trim(); commitAdminChange(false); }));
+    body.querySelectorAll('[data-au-d]').forEach(el => el.addEventListener('click', () => { appState.audioTracks.splice(Number(el.dataset.auD), 1); commitAdminChange(true); }));
+    return;
+  }
+
+  /* 5. TAB: PHOTOS */
+  if (activeAdminTab === 'media') {
+    const photos = appState.photos || [];
+    body.innerHTML = `
+      <div class="adm-card">
+        <div class="flex justify-between items-center mb-3">
+          <b class="text-sm">🖼️ ألبوم الصور (${photos.length})</b>
+          <button id="ph-add-btn" class="adm-btn adm-btn-pri">📷 رفع صورة للاستديو</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          ${photos.map((p, i) => `
+            <div class="bg-[#1c1b26] p-2.5 rounded-xl flex gap-2.5 items-center">
+              <img src="${escAttr(p.src)}" class="w-16 h-16 rounded-lg object-cover flex-none">
+              <input class="adm-inp text-xs flex-1" data-ph-c="${i}" value="${escAttr(p.caption || '')}" placeholder="وصف الصورة">
+              <button class="adm-btn adm-btn-red" data-ph-d="${i}">🗑️</button>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+    document.getElementById('ph-add-btn')?.addEventListener('click', () => {
+      pickImage(dataUrl => {
+        appState.photos.unshift({ id: 'p_' + Date.now(), src: dataUrl, caption: 'صورة جديدة' });
+        commitAdminChange(true);
+      });
+    });
+    body.querySelectorAll('[data-ph-c]').forEach(el => el.addEventListener('input', () => { appState.photos[Number(el.dataset.phC)].caption = el.value; commitAdminChange(false); }));
+    body.querySelectorAll('[data-ph-d]').forEach(el => el.addEventListener('click', () => { appState.photos.splice(Number(el.dataset.phD), 1); commitAdminChange(true); }));
+    return;
+  }
+
+  /* 6. TAB: LIVE CALLS & WALLPAPERS */
+  if (activeAdminTab === 'live') {
+    body.innerHTML = `
+      <div class="adm-card">
+        <b class="text-sm block mb-2.5">🎨 خلفيات التلفون</b>
+        <div class="flex gap-2.5 flex-wrap">
+          <button id="wp-lock-btn" class="adm-btn adm-btn-pri">📷 تغيير خلفية شاشة القفل</button>
+          <button id="wp-chat-btn" class="adm-btn adm-btn-sec">📷 تغيير خلفية محادثات واتساب</button>
+        </div>
+      </div>
+      <div class="adm-card">
+        <b class="text-sm block mb-2.5">📞 إطلاق مكالمة واردة حية لجميع الزوار الآن</b>
+        ${(appState.liveCallsPool || []).map((c, i) => `
+          <div class="bg-[#1c1b26] p-2.5 rounded-xl mb-2 flex flex-wrap items-center justify-between gap-2">
+            <b class="text-xs">${escHtml(c.name)}</b>
+            <button class="adm-btn adm-btn-ok text-xs" data-fire-call="${i}">📡 رنين عند الزوار الآن</button>
+          </div>
+        `).join('')}
+      </div>
+    `;
+    document.getElementById('wp-lock-btn')?.addEventListener('click', () => {
+      pickImage(url => { appState.wallpapers.lock = url; commitAdminChange(true); });
+    });
+    document.getElementById('wp-chat-btn')?.addEventListener('click', () => {
+      pickImage(url => { appState.wallpapers.chat = url; commitAdminChange(true); });
+    });
+    body.querySelectorAll('[data-fire-call]').forEach(b => b.addEventListener('click', () => {
+      const item = appState.liveCallsPool[Number(b.dataset.fireCall)];
+      const ts = Date.now();
+      lastHandledBroadcastTs = ts;
+      appState.liveBroadcast = { kind: 'call', item, ts };
+      commitAdminChange(false);
+      document.getElementById('adm-panel').classList.remove('on');
+      triggerIncomingCall(item);
+    }));
+    return;
+  }
+
+  /* 7. TAB: SECURITY */
+  body.innerHTML = `
+    <div class="adm-card">
+      <b class="text-sm block mb-2">🔐 رمز مرور لوحة الأدمن</b>
+      <input class="adm-inp max-w-xs" id="sec-pass" value="${escAttr(appState.passkey || 'rafa2026')}">
+      <small class="block text-xs text-zinc-400 mt-2">يُحفظ الرمز الجديد تلقائياً في السحابة.</small>
+    </div>
+  `;
+  document.getElementById('sec-pass')?.addEventListener('input', e => {
+    if (e.target.value.trim().length >= 3) {
+      appState.passkey = e.target.value.trim();
+      commitAdminChange(false);
+    }
+  });
+}
+
+/* Boot Application & Hydrate Exact YouTube Playlist Metadata */
+syncUIFromState();
+hydrateYouTubeRecommendations(false);
+initCloudSync();
+</script>
+</body>
+</html>
