@@ -1,0 +1,696 @@
+/**
+ * Sanad backend: Google Sheet + Apps Script (final version, faster and safer under load).
+ * 1) Paste this whole file in Apps Script (replace everything).
+ * 2) Press Save.
+ * 3) Deploy > Manage deployments > pencil > New version > Deploy (the link stays the same).
+ *
+ * What changed: the old version made EVERY request wait in one queue (a 20 second lock), so a burst of visitors
+ * made the later ones fail. Now only the short moment of writing a row to the sheet takes the lock.
+ * Public pages (stats, news, needs) are cached for 60 seconds, and emails are sent after the donation is saved.
+ */
+
+const FOLDER_ID = '1E_pF0OqC2Un-hCLVcFrLLhRdHpv21Eif'; // Drive folder for receipts (private)
+const SHEET_ID = '1jCWsIUSNIRYgBQofsiQtPeQQdpI6QVaYnUcNQzWouyU'; // your Google Sheet
+const ADMIN_EMAIL = 'sanad.rmsa.media@gmail.com'; // gets an alert for every receipt and admin action
+const FOLLOWUP_EMAIL = 'sanad.finance.external@gmail.com'; // NOT used for now (no BCC copies, to save the daily email quota). To bring copies back, add , FOLLOWUP_EMAIL as the last argument of the mail(...) calls
+const ADMIN_KEY = 'SanadAdmin2026'; // the key your organizers type in the Admin area (16+ characters)
+const SITE_URL = 'https://sanadrmsamedia-rgb.github.io/Sanad'; // your website address, without a slash at the end
+const CONTACT_PHONE = '+249968366586'; // shown at the bottom of emails
+const GOOGLE_CLIENT_ID = '26936922583-pq3jdko9raodhs4vjk53r0lgm9bh7275.apps.googleusercontent.com';
+const BANKAK_INFO = 'Bankak account: 2654810 (محمد آدم سبيل) | Fawry account: 51558221 (الاء علي عبود)'; // shown in reminder email
+const AREA_GOALS = [6000000]; // used only if the Settings tab has no goal
+const STUDENTS_SUPPORTED = 0; // used only if the Settings tab is missing
+const STUDENTS_REMAINING = 0;
+
+const SS = SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActiveSpreadsheet();
+const DON = ['Code', 'Time', 'Name', 'Email', 'Country', 'Amount SDG', 'Area', 'Transaction', 'Receipt link', 'Status', 'Impact EN', 'Impact AR', 'Emailed', 'Gift to', 'Gift message', 'Gift phone', 'Gift email', 'Need', 'Gift emailed'];
+const USR = ['Email', 'Name', 'Country', 'Salt', 'Hash', 'Token', 'Created', 'Photo'];
+const PLG = ['Code', 'Time', 'Name', 'Email', 'Country', 'Plan', 'Amount SDG', 'Announcements', 'Next due', 'Status'];
+const ANN = ['Subject', 'Message EN', 'Message AR'];
+const NEWS = ['ID', 'Date', 'Title', 'Text', 'Image'];
+const COM = ['ID', 'Round', 'Name', 'Role', 'Photo', 'Added'];
+const NEE = ['ID', 'Created', 'Title', 'Text', 'Goal', 'Raised offline', 'Batch', 'Center', 'Type', 'Deadline', 'Urgent', 'Done'];
+const SHEETS = { Donations: DON, Users: USR, Pledges: PLG, Announcement: ANN, News: NEWS, Committee: COM, Needs: NEE };
+const TEXT_KEYS = ['h1', 'lead', 'dn', 'gnn', 'nedn', 'stn', 'r1n'];
+
+// ---------- setup (safe to run again) ----------
+function setup() {
+  Object.keys(SHEETS).forEach(n => {
+    const h = SHEETS[n], s = SS.getSheetByName(n) || SS.insertSheet(n);
+    s.getRange(1, 1, 1, h.length).setValues([h]).setFontWeight('bold');
+    s.setFrozenRows(1);
+  });
+  SS.getSheetByName('Donations').getRange('J2:J2000').setDataValidation(
+    SpreadsheetApp.newDataValidation().requireValueInList(['Pending', 'Verified', 'Rejected']).build());
+  SS.getSheetByName('Pledges').getRange('J2:J2000').setDataValidation(
+    SpreadsheetApp.newDataValidation().requireValueInList(['Active', 'Paused', 'Cancelled']).build());
+  const st = SS.getSheetByName('Settings') || SS.insertSheet('Settings');
+  if (st.getLastRow() < 1) st.getRange(1, 1, 3, 2).setValues([['Students paid', 0], ['Students waiting', 0], ['Tuition goal SDG', 6000000]]);
+  ensureTriggers();
+}
+
+function ensureTriggers() { // run by the OWNER only: daily reminders and the daily catch-up, plus the owner's own edit trigger
+  ScriptApp.getProjectTriggers().forEach(t => {
+    if (['sendReminders', 'sendPendingVerified'].includes(t.getHandlerFunction())) ScriptApp.deleteTrigger(t);
+  });
+  ScriptApp.newTrigger('sendReminders').timeBased().everyDays(1).atHour(8).create();
+  ScriptApp.newTrigger('sendPendingVerified').timeBased().everyDays(1).atHour(9).create();
+  installMyEditTrigger();
+}
+
+// EVERY sender account runs this once from its own Apps Script window (it creates a trigger that belongs to that account).
+// When someone ticks "Verified", each account's trigger wakes up and the first one with free quota sends the email from its own Gmail.
+function installMyEditTrigger() {
+  ScriptApp.getProjectTriggers().forEach(t => { if (t.getHandlerFunction() === 'onStatusEdit') ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('onStatusEdit').forSpreadsheet(SS).onEdit().create();
+}
+
+// ---------- small helpers ----------
+const out = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+const rows = n => { const v = SS.getSheetByName(n).getDataRange().getValues(); v.shift(); return v; };
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// Text that starts with = + - @ could run as a spreadsheet formula, and < > could be used for markup. Make both harmless.
+const safe = v => { const t = String(v == null ? '' : v).replace(/[<>]/g, ''); return /^[=+\-@]/.test(t) ? "'" + t : t; };
+const clean = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max);
+const cleanEmail = v => { const e = clean(v, 120).toLowerCase(); return /^[^\s@"'<>]+@[^\s@"'<>]+\.[^\s@"'<>]+$/.test(e) ? e : ''; };
+const stOf = s => (s === 'Verified' ? 'ver' : 'pen');
+const num = n => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+const today = () => Utilities.formatDate(new Date(), SS.getSpreadsheetTimeZone(), 'dd/MM/yyyy');
+const isTrue = v => v === true || String(v).toUpperCase() === 'TRUE';
+
+function tooMany(key, limit, seconds) { // true when more than `limit` tries happened within `seconds`
+  const c = CacheService.getScriptCache(), k = 'rl:' + key, n = Number(c.get(k) || 0) + 1;
+  c.put(k, String(n), seconds);
+  return n > limit;
+}
+
+function pepper() { // a private secret kept outside the sheet, so leaked sheet data cannot reveal passwords
+  const p = PropertiesService.getScriptProperties();
+  let v = p.getProperty('PEPPER');
+  if (!v) { v = Utilities.getUuid() + Utilities.getUuid(); p.setProperty('PEPPER', v); }
+  return v;
+}
+
+const hashPw = (pw, salt) => Utilities.base64Encode(Utilities.computeHmacSha256Signature(String(pw), pepper() + salt));
+const codeHash = (code, email) => Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, code + ':' + email + ':' + pepper()));
+const newToken = () => Utilities.getUuid() + '.' + Date.now();
+const keepToken = cur => (cur && Date.now() - Number(String(cur).split('.')[1] || 0) < 25 * 86400000 ? String(cur) : newToken()); // same phone and laptop can stay signed in
+
+// ---------- locking and caching (this is what keeps the site fast under load) ----------
+const BUSY = 'busy';
+
+// Use only around the short moment of checking and writing a row. Never around emails or file uploads.
+function locked(fn) {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(15000)) throw new Error(BUSY);
+  try { return fn(); } finally { lock.releaseLock(); }
+}
+
+function cached(key, seconds, build) {
+  const c = CacheService.getScriptCache(), hit = c.get(key);
+  if (hit) { try { return JSON.parse(hit); } catch (x) { /* rebuild below */ } }
+  const v = build();
+  try { c.put(key, JSON.stringify(v), seconds); } catch (x) { Logger.log('cache skipped: ' + x); }
+  return v;
+}
+
+function dropCache() { try { CacheService.getScriptCache().removeAll(['stats', 'content']); } catch (x) { Logger.log(x); } }
+
+function donationCodes() { // only column A of the Donations tab (much lighter than reading the whole sheet)
+  const sh = SS.getSheetByName('Donations'), n = sh.getLastRow() - 1;
+  return n > 0 ? sh.getRange(2, 1, n, 1).getValues().map(r => r[0]) : [];
+}
+
+// ---------- web entry points ----------
+function doGet() { return out({ ok: true, msg: 'Sanad API is running' }); }
+
+const ADMIN_WRITES = ['addNews', 'addMember', 'addNeed', 'deleteNews', 'deleteMember', 'deleteNeed', 'completeNeed', 'saveSettings', 'saveReport'];
+
+function doPost(e) {
+  let d;
+  try { d = JSON.parse(e.postData.contents); } catch (x) { return out({ ok: false, err: 'bad' }); }
+  const fn = {
+    reportInfo, saveReport, sendReport, profile, saveProfile, sendCode, register, login, googleLogin, mine, donate, pledge, lookup, stats, content, adminCheck,
+    addNews, addMember, addNeed, deleteNews, deleteMember, deleteNeed, completeNeed, saveSettings
+  }[d.action];
+  if (!fn) return out({ ok: false, err: 'unknown' });
+  try {
+    if (ADMIN_WRITES.indexOf(d.action) >= 0) { // organizer actions are rare, so one at a time is fine
+      if (!isAdmin(d)) return out({ ok: false, err: 'auth' });
+      const r = locked(() => fn(d));
+      dropCache();
+      return out(r);
+    }
+    return out(fn(d)); // everything else runs in parallel; fn takes the lock itself only where it must
+  } catch (x) {
+    Logger.log(x);
+    return out({ ok: false, err: x && x.message === BUSY ? 'busy' : 'server' });
+  }
+}
+
+// ---------- accounts ----------
+function userRow(email) {
+  const r = rows('Users');
+  for (let i = 0; i < r.length; i++) if (r[i][0] === email) return { i: i + 2, r: r[i] };
+  return null;
+}
+
+function whoIs(token) { // sessions last 30 days
+  if (!token) return null;
+  const u = rows('Users').find(x => x[5] && x[5] === token);
+  if (!u) return null;
+  const t = Number(String(token).split('.')[1] || 0);
+  return Date.now() - t < 30 * 86400000 ? u[0] : null;
+}
+
+function sendCode(d) { // step 1 of sign-up: email a 6-digit code
+  const email = cleanEmail(d.email);
+  if (!email) return { ok: false, err: 'bad' };
+  if (userRow(email)) return { ok: false, err: 'exists' };
+  if (tooMany('code:' + email, 3, 600)) return { ok: false, err: 'wait' };
+  const code = String(100000 + (parseInt(Utilities.getUuid().replace(/-/g, '').slice(0, 8), 16) % 900000));
+  CacheService.getScriptCache().put('vc:' + email, codeHash(code, email), 600);
+  mail(email, 'رمز التحقق | Your Sanad verification code', bi(
+    '<h2 style="margin:0 0 8px;color:#67439f">رمز التحقق الخاص بك</h2><p>استخدم هذا الرمز لإنشاء حسابك في سند:</p>' + big(code) + '<p style="color:#6a5f7d">ينتهي الرمز خلال 10 دقائق. إذا لم تطلبه فتجاهل هذه الرسالة.</p>',
+    '<h2 style="margin:0 0 8px;color:#67439f">Your verification code</h2><p>Use this code to create your Sanad account:</p>' + big(code) + '<p style="color:#6a5f7d">The code expires in 10 minutes. If you did not ask for it, ignore this email.</p>'),
+    'Your Sanad verification code: ' + code);
+  return { ok: true };
+}
+
+function checkCode(email, code) {
+  const c = CacheService.getScriptCache(), stored = c.get('vc:' + email);
+  if (!stored) return false;
+  if (tooMany('vt:' + email, 5, 600)) { c.remove('vc:' + email); return false; }
+  if (stored !== codeHash(clean(code, 10), email)) return false;
+  c.remove('vc:' + email);
+  return true;
+}
+
+function register(d) {
+  const email = cleanEmail(d.email), name = clean(d.name, 80);
+  if (!email || !name || String(d.pw || '').length < 8 || String(d.pw).length > 128) return { ok: false, err: 'bad' };
+  if (userRow(email)) return { ok: false, err: 'exists' };
+  if (!checkCode(email, d.code)) return { ok: false, err: 'code' };
+  const salt = Utilities.getUuid(), token = newToken(), country = clean(d.country, 60);
+  const made = locked(() => { // check again inside the lock so two sign-ups with one email cannot both succeed
+    if (userRow(email)) return false;
+    SS.getSheetByName('Users').appendRow([email, safe(name), safe(country), salt, hashPw(d.pw, salt), token, new Date()]);
+    return true;
+  });
+  if (!made) return { ok: false, err: 'exists' };
+  return { ok: true, user: { name, email, country, token } };
+}
+
+function login(d) {
+  const email = cleanEmail(d.email);
+  if (!email) return { ok: false, err: 'bad' };
+  if (tooMany('login:' + email, 8, 600)) return { ok: false, err: 'wait' };
+  const u = userRow(email);
+  if (!u || !u.r[4] || hashPw(String(d.pw || '').slice(0, 128), u.r[3]) !== u.r[4]) return { ok: false, err: 'bad' };
+  const token = keepToken(u.r[5]);
+  SS.getSheetByName('Users').getRange(u.i, 6).setValue(token);
+  return { ok: true, user: { name: u.r[1], email, country: u.r[2], token } };
+}
+
+function googleLogin(d) { // works only after you set GOOGLE_CLIENT_ID
+  if (!GOOGLE_CLIENT_ID) return { ok: false, err: 'off' };
+  const res = UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(String(d.credential || '')), { muteHttpExceptions: true });
+  if (res.getResponseCode() !== 200) return { ok: false, err: 'bad' };
+  const t = JSON.parse(res.getContentText()), email = cleanEmail(t.email);
+  if (t.aud !== GOOGLE_CLIENT_ID || String(t.email_verified) !== 'true' || !email) return { ok: false, err: 'bad' };
+  const name = clean(t.name || email.split('@')[0], 80), u = userRow(email), token = keepToken(u ? u.r[5] : '');
+  if (u) SS.getSheetByName('Users').getRange(u.i, 6).setValue(token);
+  else locked(() => { if (!userRow(email)) SS.getSheetByName('Users').appendRow([email, safe(name), '', '', '', token, new Date()]); });
+  return { ok: true, user: { name: u ? u.r[1] : name, email, country: u ? u.r[2] : '', token } };
+}
+
+// ---------- profile (name and photo) ----------
+const PTS_PER_DONATION = 10;
+
+function profile(d) {
+  const email = whoIs(d.token);
+  if (!email) return { ok: false, err: 'auth' };
+  const u = userRow(email);
+  if (!u) return { ok: false, err: 'auth' };
+  const v = rows('Donations').filter(r => r[3] === email && r[9] === 'Verified');
+  const total = v.reduce((a, r) => a + Number(r[5]), 0);
+  return { ok: true, name: String(u.r[1]), photo: String(u.r[7] || ''), total, count: v.length, points: v.length * PTS_PER_DONATION };
+}
+
+function saveProfile(d) {
+  const email = whoIs(d.token);
+  if (!email) return { ok: false, err: 'auth' };
+  const u = userRow(email);
+  if (!u) return { ok: false, err: 'auth' };
+  const name = clean(d.name, 80), photo = String(d.photo || '');
+  if (!name) return { ok: false, err: 'bad' };
+  if (photo && (photo.length > 45000 || !/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(photo))) return { ok: false, err: 'photo' };
+  const sh = SS.getSheetByName('Users');
+  sh.getRange(1, 8).setValue('Photo');
+  sh.getRange(u.i, 2).setValue(safe(name));
+  sh.getRange(u.i, 8).setValue(photo);
+  return { ok: true };
+}
+
+// ---------- donations ----------
+function donate(d) {
+  const base = String(d.code || '').toUpperCase();
+  const name = clean(d.name, 80), txn = clean(d.txn, 60), amount = Number(d.amount), email = whoIs(d.token) || cleanEmail(d.email);
+  if (!/^(SND|PLG)-[A-Z0-9]{6}$/.test(base) || !(amount >= 1 && amount <= 1e9) || !name) return { ok: false, err: 'bad' };
+  if (d.email && !cleanEmail(d.email) && !email) return { ok: false, err: 'bad' };
+  if (email && tooMany('don:' + email, 20, 3600)) return { ok: false, err: 'wait' };
+  const isPlg = base.startsWith('PLG-');
+  if (!isPlg && donationCodes().indexOf(base) >= 0) return { ok: false, err: 'dup' }; // quick check before the slow work
+  const giftEmail = cleanEmail(d.giftEmail), giftPhone = /^\+?[0-9 ]{7,25}$/.test(String(d.giftPhone || '').trim()) ? String(d.giftPhone).trim() : '';
+  const giftTo = clean(d.giftTo, 80), giftMsg = clean(d.giftMsg, 140);
+  const needRow = /^[A-Za-z0-9-]{1,50}$/.test(String(d.need || '')) ? rows('Needs').find(r => r[0] === d.need) : null;
+  const needId = needRow ? needRow[0] : '', needTitle = needRow ? needRow[2] : '';
+  let link = '';
+  const f = d.file;
+  if (f && f.data) { // upload the receipt BEFORE taking the lock, because Drive is slow
+    if (!['image/jpeg', 'image/png', 'image/webp', 'application/pdf'].includes(f.type) || String(f.data).length > 6000000) return { ok: false, err: 'file' };
+    const fname = base + '-' + String(f.name || 'receipt').replace(/[^\w.\-]+/g, '_').slice(0, 60);
+    link = DriveApp.getFolderById(FOLDER_ID).createFile(Utilities.newBlob(Utilities.base64Decode(f.data), f.type, fname)).getUrl();
+  }
+  const res = locked(() => { // only the check and the row write are inside the lock
+    const sh = SS.getSheetByName('Donations'), n = sh.getLastRow() - 1;
+    const all = n > 0 ? sh.getRange(2, 1, n, 8).getValues() : [];
+    let code = base;
+    if (isPlg) { // one pledge, many receipts
+      const same = txn && all.find(r => String(r[0]).startsWith(base) && String(r[7]) === safe(txn));
+      if (same) return { code: String(same[0]), again: true }; // the same receipt sent twice (a retry)
+      code = base + '-' + (all.filter(r => String(r[0]).startsWith(base)).length + 1);
+    } else if (all.some(r => r[0] === base)) return { dup: true };
+    sh.appendRow([code, new Date(), safe(name), email, safe(clean(d.country, 60)), amount, 0, safe(txn), link, 'Pending', '', '', '', safe(giftTo), safe(giftMsg), safe(giftPhone), giftEmail, needId, '']);
+    return { code };
+  });
+  if (res.dup) return { ok: false, err: 'dup' };
+  if (res.again) return { ok: true, code: res.code };
+  const code = res.code;
+  dropCache();
+  // One short email to the donor: "we received your receipt, it will be reviewed". The verified email follows later.
+  if (email) mail(email, 'وصلنا إيصال تبرعك | We received your donation receipt', receivedHtml(name, amount, code, needTitle, giftTo), 'Thank you ' + name + '. We received your receipt for ' + num(amount) + ' SDG (code ' + code + '). We will review it and write to you.');
+  return { ok: true, code };
+}
+
+// Public lookup: only amount, status, area and impact notes (never personal data, gift names or emails).
+function lookup(d) {
+  const c = String(d.code || '').toUpperCase().trim(), m = rows('Donations').filter(x => x[0] === c || String(x[0]).startsWith(c + '-')), r = m[m.length - 1];
+  if (!r) return { ok: false };
+  const sp = v => String(v || '').split('|').map(s => s.trim()).filter(Boolean);
+  return { ok: true, row: { code: c, ini: '', c: r[4] || '-', amt: Number(r[5]), st: stOf(r[9]), area: Number(r[6]), ups: { en: sp(r[10]), ar: sp(r[11]) } } };
+}
+
+function mine(d) {
+  const e = whoIs(d.token);
+  if (!e) return { ok: false };
+  return { ok: true, rows: rows('Donations').filter(r => r[3] === e).map(r => ({ code: r[0], amt: Number(r[5]), st: stOf(r[9]), area: Number(r[6]) })) };
+}
+
+// Charts and counters use Verified donations only. Cached for 60 seconds so many visitors do not each read the sheet.
+function stats() { return cached('stats', 60, computeStats); }
+
+function computeStats() {
+  const r = rows('Donations'), areas = [{ got: 0, goal: setting('Tuition goal SDG', AREA_GOALS[0]) }], months = [0, 0, 0, 0, 0, 0], ct = {}, now = new Date();
+  r.forEach(x => {
+    if (x[9] !== 'Verified') return;
+    const amt = Number(x[5]), t = new Date(x[1]);
+    areas[0].got += amt;
+    const k = (now.getFullYear() - t.getFullYear()) * 12 + now.getMonth() - t.getMonth();
+    if (k >= 0 && k < 6) months[5 - k] += amt;
+    const c = x[4] || '-';
+    ct[c] = (ct[c] || 0) + amt;
+  });
+  const countries = Object.keys(ct).sort((a, b) => ct[b] - ct[a]).map(c => ({ n: { en: c, ar: c }, v: ct[c] }));
+  const ledger = r.filter(x => x[9] !== 'Rejected').slice(-50).reverse().map(x => ({
+    code: x[0], ini: String(x[2]).split(/\s+/).map(w => w.charAt(0).toUpperCase() + '.').join('').slice(0, 6),
+    c: x[4] || '-', amt: Number(x[5]), st: stOf(x[9]), area: Number(x[6])
+  }));
+  return { ok: true, areas, months, countries, ledger, students: setting('Students paid', STUDENTS_SUPPORTED), studentsLeft: setting('Students waiting', STUDENTS_REMAINING) };
+}
+
+// When you set Status to "Verified" in the sheet, the donor gets a warm email and the gift recipient gets the gift card.
+// Every sender account has its own trigger, so all of them wake up; the lock lets only one send, and an account with no quota left skips.
+function onStatusEdit(e) {
+  const s = e.range.getSheet(), row = e.range.getRow();
+  if (s.getName() !== 'Donations' || e.range.getColumn() !== 10 || row < 2) return;
+  dropCache(); // the website numbers update right away
+  if (s.getRange(row, 10).getValue() !== 'Verified') return;
+  sendVerifiedFor(row);
+}
+
+function sendVerifiedFor(row) {
+  if (MailApp.getRemainingDailyQuota() < 4) return; // this account is nearly out; another account takes it
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(25000)) return;
+  try {
+    const s = SS.getSheetByName('Donations'), r = s.getRange(row, 1, 1, DON.length).getValues()[0];
+    if (r[9] !== 'Verified') return;
+    if (!r[12] && r[3]) { // the "Emailed" mark is written only after the email really went out
+      if (mail(r[3], 'جزاك الله خيراً، تم التحقق من تبرعك | Your donation is verified, thank you', verifiedHtml(r), 'Thank you ' + r[2] + '. Your donation of ' + num(r[5]) + ' SDG (code ' + r[0] + ') is verified.')) s.getRange(row, 13).setValue('Yes');
+    }
+    if (!r[18] && r[16] && r[13]) {
+      if (sendGiftMail(r)) s.getRange(row, 19).setValue('Yes');
+    }
+  } finally { lock.releaseLock(); }
+}
+
+// Runs every day and can also be run by hand: sends any verified-donation emails that could not go out earlier (for example when every account was out of quota).
+function sendPendingVerified() {
+  rows('Donations').forEach((r, i) => {
+    if (r[9] === 'Verified' && ((!r[12] && r[3]) || (!r[18] && r[16] && r[13]))) sendVerifiedFor(i + 2);
+  });
+}
+
+function sendGiftMail(r) {
+  const sender = String(r[2]).replace(/[\r\n]+/g, ' ');
+  return mail(r[16], 'هدية من ' + sender + ' | A gift from ' + sender, giftHtml(r[13], r[14], r[2], today()), sender + ' made a donation to Sanad in your name (' + r[13] + ').');
+}
+
+// ---------- regular giving ----------
+const addPeriod = (d, plan) => { const x = new Date(d); plan === 'Yearly' ? x.setFullYear(x.getFullYear() + 1) : x.setMonth(x.getMonth() + 1); return x; };
+
+function pledge(d) {
+  const code = String(d.code || '').toUpperCase(), email = cleanEmail(d.email), name = clean(d.name, 80), amount = Number(d.amount);
+  if (!/^PLG-[A-Z0-9]{6}$/.test(code) || !email || !name || !(amount >= 1 && amount <= 1e9) || !['Monthly', 'Yearly'].includes(d.plan)) return { ok: false, err: 'bad' };
+  if (tooMany('plg:' + email, 5, 3600)) return { ok: false, err: 'wait' };
+  const made = locked(() => {
+    if (rows('Pledges').some(r => r[0] === code)) return false;
+    SS.getSheetByName('Pledges').appendRow([code, new Date(), safe(name), email, safe(clean(d.country, 60)), d.plan, amount, d.ann === true, addPeriod(new Date(), d.plan), 'Active']);
+    return true;
+  });
+  if (!made) return { ok: false, err: 'dup' };
+  const ar = d.plan === 'Yearly' ? 'سنوي' : 'شهري', en = d.plan.toLowerCase();
+  mail(email, 'شكراً لالتزامك مع سند | Thank you for your pledge', bi(
+    '<h2 style="margin:0 0 8px;color:#67439f">شكراً ' + esc(name) + '</h2><p>سجّلنا التزامك ال' + ar + ' بقيمة <b>' + num(amount) + '</b> جنيه، ورمزه <b>' + esc(code) + '</b>. سنذكّرك قبل كل تبرع مع بيانات التحويل. وللإيقاف أو الإلغاء ردّ على هذه الرسالة.</p><p>جزاك الله خيراً، فبانتظامك يبقى طالب الطب مطمئناً على مقعده.</p>',
+    '<h2 style="margin:0 0 8px;color:#67439f">Thank you, ' + esc(name) + '</h2><p>We recorded your ' + en + ' pledge of <b>' + num(amount) + '</b> SDG, code <b>' + esc(code) + '</b>. We will remind you before each gift with the transfer details. To pause or cancel, reply to this email.</p><p>Your steady giving keeps a medical student secure in their seat.</p>'),
+    'Thank you ' + name + '. Your ' + en + ' pledge of ' + num(amount) + ' SDG is recorded. Code: ' + code);
+  return { ok: true };
+}
+
+function sendReminders() {
+  const s = SS.getSheetByName('Pledges'), v = s.getDataRange().getValues(), now = new Date();
+  for (let i = 1; i < v.length; i++) {
+    const r = v[i];
+    if (r[9] !== 'Active' || !r[3] || new Date(r[8]) > now) continue;
+    mail(r[3], 'حان موعد تبرعك | Your Sanad gift is due', bi(
+      '<h2 style="margin:0 0 8px;color:#67439f">مرحباً ' + esc(r[2]) + '</h2><p>حان موعد تبرعك ال' + (r[5] === 'Yearly' ? 'سنوي' : 'شهري') + ' بقيمة <b>' + num(r[6]) + '</b> جنيه. اكتب الرمز <b>' + esc(r[0]) + '</b> في ملاحظة التحويل ثم ارفع الإيصال في موقعنا.</p><p style="background:#f6f1fa;border-radius:10px;padding:10px">' + esc(BANKAK_INFO) + '</p><p>شكراً لثباتك على العطاء.</p>',
+      '<h2 style="margin:0 0 8px;color:#67439f">Hello ' + esc(r[2]) + '</h2><p>Your ' + String(r[5]).toLowerCase() + ' gift of <b>' + num(r[6]) + '</b> SDG is due. Write the code <b>' + esc(r[0]) + '</b> in the transfer note, then upload the receipt on our website.</p><p style="background:#f6f1fa;border-radius:10px;padding:10px">' + esc(BANKAK_INFO) + '</p><p>Thank you for giving so faithfully.</p>'),
+      'Your Sanad gift of ' + num(r[6]) + ' SDG is due. Code: ' + r[0]);
+    s.getRange(i + 1, 9).setValue(addPeriod(new Date(r[8]), r[5]));
+  }
+}
+
+// Write the subject and messages in the "Announcement" tab (row 2), then run this function.
+function sendAnnouncement() {
+  const a = SS.getSheetByName('Announcement').getRange('A2:C2').getValues()[0];
+  if (!a[0]) return;
+  const to = [...new Set(rows('Pledges').filter(r => isTrue(r[7]) && r[9] === 'Active').map(r => r[3]))];
+  to.forEach(e => mail(e, String(a[0]), bi('<div style="white-space:pre-wrap">' + esc(a[2]) + '</div>', '<div style="white-space:pre-wrap">' + esc(a[1]) + '</div>'), a[1] + '\n\n' + a[2]));
+}
+
+// ---------- report to regular donors (Admin area) ----------
+function regularDonors() {
+  const map = {};
+  rows('Pledges').forEach(r => {
+    const e = cleanEmail(r[3]);
+    if (!e || r[9] !== 'Active') return;
+    if (!map[e]) map[e] = { email: e, name: String(r[2]), ann: false };
+    if (isTrue(r[7])) map[e].ann = true;
+  });
+  return Object.keys(map).map(k => map[k]);
+}
+
+function reportDraft() {
+  const s = SS.getSheetByName('Settings');
+  if (!s) return null;
+  const r = s.getDataRange().getValues().find(x => x[0] === 'Report draft JSON');
+  try { return r && r[1] ? JSON.parse(r[1]) : null; } catch (x) { return null; }
+}
+
+function reportText(d) {
+  const long = v => String(v || '').replace(/[\u0000-\u0008]/g, '').trim().slice(0, 3000);
+  return { subject: clean(d.subject, 120), ar: long(d.ar), en: long(d.en) };
+}
+
+function reportInfo(d) {
+  if (!isAdmin(d)) return { ok: false, err: 'auth' };
+  const all = regularDonors();
+  return { ok: true, draft: reportDraft(), regular: all.length, optedIn: all.filter(x => x.ann).length };
+}
+
+function saveReport(d) {
+  if (!isAdmin(d)) return { ok: false, err: 'auth' };
+  const t = reportText(d);
+  if (!t.subject) return { ok: false, err: 'empty' };
+  setSetting('Report draft JSON', JSON.stringify(t));
+  return { ok: true };
+}
+
+function sendReport(d) {
+  if (!isAdmin(d)) return { ok: false, err: 'auth' };
+  const t = reportText(d);
+  if (!t.subject || !(t.ar || t.en)) return { ok: false, err: 'empty' };
+  const test = d.test === true;
+  const to = test ? [{ email: ADMIN_EMAIL, name: 'Test' }] : regularDonors().filter(x => x.ann);
+  if (!to.length) return { ok: false, err: 'none' };
+  const quota = MailApp.getRemainingDailyQuota();
+  if (to.length > quota) return { ok: false, err: 'quota', quota };
+  let sent = 0;
+  to.forEach(p => {
+    const first = p.name.trim().split(/\s+/)[0] || '';
+    const fillIn = v => v.split('{name}').join(first);
+    const block = v => '<div style="white-space:pre-wrap">' + esc(fillIn(v)) + '</div>';
+    const html = t.ar && t.en ? bi(block(t.ar), block(t.en)) : t.ar ? '<div dir="rtl" style="text-align:right">' + block(t.ar) + '</div>' : '<div dir="ltr" style="text-align:left">' + block(t.en) + '</div>';
+    if (mail(p.email, (test ? 'TEST: ' : '') + fillIn(t.subject), html, fillIn(t.ar + '\n\n' + t.en))) sent++;
+  });
+  if (!sent) return { ok: false, err: 'mail' };
+  if (!test) alertAdmin('Report sent to regular donors', t.subject + ' (' + sent + ' of ' + to.length + ')');
+  return { ok: true, sent };
+}
+
+// ---------- emails (warm, bilingual, with the Sanad logo) ----------
+function contact() {
+  const s = getSettings();
+  return { email: cleanEmail(s.email) || ADMIN_EMAIL, phone: /^\+?[0-9 ]{7,20}$/.test(s.phone || '') ? s.phone : CONTACT_PHONE };
+}
+
+function logoBlob() { // reads sanad-logo.png from your website (upload that file next to index.html)
+  const cache = CacheService.getScriptCache();
+  let b64 = cache.get('logo64');
+  if (!b64) {
+    try {
+      const r = UrlFetchApp.fetch(SITE_URL + '/sanad-logo.png', { muteHttpExceptions: true });
+      if (r.getResponseCode() === 200) { b64 = Utilities.base64Encode(r.getContent()); if (b64.length < 95000) cache.put('logo64', b64, 21600); }
+    } catch (x) { Logger.log(x); }
+  }
+  return b64 ? Utilities.newBlob(Utilities.base64Decode(b64), 'image/png', 'sanad-logo.png') : null;
+}
+
+function frame(inner, hasLogo) {
+  const c = contact();
+  const head = hasLogo ? '<img src="cid:logo" alt="Sanad" width="170" style="display:block;margin:0 auto;border:0">' : '<div style="font:700 28px Arial;color:#67439f;text-align:center">سند | Sanad</div>';
+  return '<div style="background:#f6f1fa;padding:24px 12px;font-family:Tahoma,Arial,sans-serif"><div style="max-width:580px;margin:0 auto;background:#fff;border-radius:18px;overflow:hidden;border:1px solid #eadff0">' +
+    '<div style="padding:22px 20px 14px;text-align:center;border-bottom:4px solid #df5e89">' + head + '</div>' +
+    '<div style="padding:24px;color:#2b2140;line-height:1.9;font-size:16px">' + inner + '</div>' +
+    '<div style="padding:16px 24px;background:#67439f;color:#fff;font-size:13px;text-align:center;line-height:1.8">رابطة طلاب كلية الطب | Ribat Medical Students Association<br><span dir="ltr">' + esc(c.email) + ' | ' + esc(c.phone) + '</span></div></div></div>';
+}
+
+function mail(to, subject, inner, text, bcc) {
+  if (!to) return;
+  try {
+    const logo = logoBlob();
+    const opt = { to, subject, htmlBody: frame(inner, !!logo), body: text || '', name: 'Sanad | سند', replyTo: contact().email };
+    if (bcc && bcc !== to) opt.bcc = bcc;
+    if (logo) opt.inlineImages = { logo };
+    MailApp.sendEmail(opt);
+    return true;
+  } catch (x) { Logger.log('mail failed: ' + x); return false; }
+}
+
+const bi = (ar, en) => '<div dir="rtl" style="text-align:right">' + ar + '</div><div style="margin:18px 0;border-top:1px solid #eadff0"></div><div dir="ltr" style="text-align:left">' + en + '</div>';
+const big = code => '<div dir="ltr" style="text-align:center;font:700 36px Arial;letter-spacing:8px;color:#67439f;background:#f6f1fa;border-radius:12px;padding:14px;margin:12px 0">' + esc(code) + '</div>';
+const link = (label) => '<p style="text-align:center;margin:20px 0 4px"><a href="' + esc(SITE_URL) + '/" style="display:inline-block;background:#67439f;color:#fff;text-decoration:none;padding:11px 26px;border-radius:99px;font-weight:bold">' + label + '</a></p>';
+
+function receivedHtml(name, amount, code, needTitle, giftTo) {
+  return bi(
+    '<h2 style="margin:0 0 8px;color:#67439f">شكراً ' + esc(name) + ' 💜</h2><p>وصلنا إيصال تبرعك بقيمة <b>' + num(amount) + '</b> جنيه سوداني، ورمز تبرعك <b>' + esc(code) + '</b>.</p>' +
+    (needTitle ? '<p>خصّصتَ تبرعك لـ: <b>' + esc(needTitle) + '</b></p>' : '') + (giftTo ? '<p>وستصلك بطاقة الإهداء باسم <b>' + esc(giftTo) + '</b> بعد التحقق.</p>' : '') +
+    '<p>نراجع كل تحويل بأنفسنا، وعادة خلال أيام، وسنراسلك فور التحقق. بتبرعك تقف مع طالب طب ليكمل دراسته بكرامة وستر، جزاك الله خيراً.</p>',
+    '<h2 style="margin:0 0 8px;color:#67439f">Thank you, ' + esc(name) + ' 💜</h2><p>We received your receipt for <b>' + num(amount) + '</b> Sudanese pounds. Your donation code is <b>' + esc(code) + '</b>.</p>' +
+    (needTitle ? '<p>You chose to support: <b>' + esc(needTitle) + '</b></p>' : '') + (giftTo ? '<p>Your gift certificate in the name of <b>' + esc(giftTo) + '</b> will be ready once we verify the donation.</p>' : '') +
+    '<p>We check every transfer by hand, usually within a few days, and we will write to you as soon as it is verified. Your gift stands behind a medical student so they can finish their studies with dignity.</p>') + link('Sanad | سند');
+}
+
+function verifiedHtml(r) {
+  const giftNote = r[16] && r[13];
+  return bi(
+    '<h2 style="margin:0 0 8px;color:#67439f">جزاك الله خيراً ' + esc(r[2]) + '</h2><p>تم التحقق من تبرعك بقيمة <b>' + num(r[5]) + '</b> جنيه سوداني (الرمز <b>' + esc(r[0]) + '</b>). بفضل عطائك يواصل طالب طب دراسته بكرامة وستر. شكراً لأنك كنت سنداً.</p>' +
+    (giftNote ? '<p>أرسلنا بطاقة الإهداء باسم <b>' + esc(r[13]) + '</b> إلى ' + esc(r[16]) + '.</p>' : '') +
+    '<p>تابع أثر تبرعك في موقعنا بإدخال الرمز، واحتفظ بهذه الرسالة كإيصال لتبرعك.</p>',
+    '<h2 style="margin:0 0 8px;color:#67439f">Thank you, ' + esc(r[2]) + '</h2><p>Your donation of <b>' + num(r[5]) + '</b> Sudanese pounds (code <b>' + esc(r[0]) + '</b>) is verified. Because of your generosity, a medical student keeps studying with dignity. Thank you for being a Sanad, a support.</p>' +
+    (giftNote ? '<p>We sent the gift card in the name of <b>' + esc(r[13]) + '</b> to ' + esc(r[16]) + '.</p>' : '') +
+    '<p>Follow the impact of your gift on our website with your code, and keep this email as your receipt.</p>') + link('تابع الأثر | Follow the impact');
+}
+
+function giftHtml(to, msg, from, date) {
+  const card = '<div style="border:3px solid #df5e89;border-radius:16px;padding:22px 16px;text-align:center;background:#fffafc;margin:6px 0">' +
+    '<div dir="rtl" style="font:700 24px Tahoma,Arial;color:#67439f">شهادة تبرّع إهداء</div><div dir="ltr" style="font:600 16px Arial;color:#df5e89;margin-bottom:10px">Gift Donation Certificate</div>' +
+    '<p dir="rtl" style="margin:6px 0;color:#6a5f7d">تم التبرع لمبادرة سند لدعم الرسوم الدراسية لطلاب الطب باسم</p>' +
+    '<p dir="ltr" style="margin:6px 0;color:#6a5f7d">A donation for medical students’ tuition fees has been made to Sanad in the name of</p>' +
+    '<div style="font:700 30px Tahoma,Arial;color:#2b2140;margin:14px 0">' + esc(to) + '</div>' +
+    (msg ? '<div style="font-size:18px;color:#2b2140;margin:6px 0 14px">“' + esc(msg) + '”</div>' : '') +
+    '<p dir="rtl" style="margin:4px 0">من: <b>' + esc(from) + '</b></p><p dir="ltr" style="margin:4px 0">From: <b>' + esc(from) + '</b></p>' +
+    '<div style="color:#6a5f7d;font-size:13px;margin-top:8px">' + esc(date) + '</div></div>';
+  return bi(
+    '<h2 style="margin:0 0 8px;color:#67439f">أهداك ' + esc(from) + ' تبرعاً 💜</h2><p>تبرّع ' + esc(from) + ' لمبادرة سند باسمك، ليبقى طالب طب على مقعد الدراسة. هذه بطاقتك:</p>',
+    '<h2 style="margin:0 0 8px;color:#67439f">' + esc(from) + ' made a gift in your name 💜</h2><p>' + esc(from) + ' donated to Sanad in your name, so a medical student can stay in school. Here is your card:</p>') +
+    card + bi('<p>سند مبادرة من رابطة طلاب كلية الطب بجامعة الرباط الوطني تدفع الرسوم الدراسية ليكمل طلاب الطب دراستهم.</p>',
+    '<p>Sanad is an initiative of the Ribat Medical Students Association at the National Ribat University. It pays tuition fees so medical students can finish their studies.</p>') + link('Sanad | سند');
+}
+
+// Run this once to see how the emails look: it sends samples to ADMIN_EMAIL only.
+function testEmails() {
+  const r = ['SND-TEST01', new Date(), 'Test Donor', ADMIN_EMAIL, 'Sudan', 50000, 0, 'T-1', '', 'Verified', '', '', '', 'Test Receiver', 'With love and best wishes', '', ADMIN_EMAIL, '', ''];
+  mail(ADMIN_EMAIL, 'TEST: ' + 'received', receivedHtml('Test Donor', 50000, 'SND-TEST01', '', 'Test Receiver'), 'test');
+  mail(ADMIN_EMAIL, 'TEST: verified', verifiedHtml(r), 'test');
+  sendGiftMail(r);
+}
+
+// ---------- numbers and texts editable from the website admin area ----------
+function setting(name, fallback) {
+  const s = SS.getSheetByName('Settings');
+  if (!s) return fallback;
+  const r = s.getDataRange().getValues().find(x => x[0] === name);
+  return r && r[1] !== '' && !isNaN(Number(r[1])) ? Number(r[1]) : fallback;
+}
+
+function setSetting(name, value) {
+  const s = SS.getSheetByName('Settings') || SS.insertSheet('Settings'), v = s.getDataRange().getValues();
+  for (let i = 0; i < v.length; i++) if (v[i][0] === name) { s.getRange(i + 1, 2).setValue(value); return; }
+  s.appendRow([name, value]);
+}
+
+function getSettings() {
+  const s = SS.getSheetByName('Settings');
+  if (!s) return {};
+  let o = {};
+  const r = s.getDataRange().getValues().find(x => x[0] === 'Site settings JSON');
+  try { o = JSON.parse((r && r[1]) || '{}'); } catch (x) { o = {}; }
+  const paid = setting('Students paid', null), wait = setting('Students waiting', null), goal = setting('Tuition goal SDG', null);
+  if (paid !== null) o.paid = paid;
+  if (wait !== null) o.wait = wait;
+  if (goal !== null) o.goal = goal;
+  o.impactTiers = setting('Impact tiers', '10000, 25000, 50000, 100000');
+  o.impactTexts = setting('Impact texts', 'جزء صغير من الرسوم الدراسية لطالب واحد | نحو عُشر رسوم فصل دراسي لطالب واحد | نحو ربع رسوم فصل دراسي لطالب واحد | نحو نصف رسوم فصل دراسي لطالب واحد');
+  return o;
+}
+
+function saveSettings(d) {
+  if (!isAdmin(d)) return { ok: false, err: 'auth' };
+  const s = d.settings || {}, o = {};
+  const email = cleanEmail(s.email);
+  if (email) o.email = email;
+  if (/^\+?[0-9 ]{7,20}$/.test(String(s.phone || ''))) o.phone = String(s.phone);
+  ['one', 'mon', 'yr'].forEach(k => { const a = String(s[k] || '').split(/[\s,،]+/).filter(Boolean).map(Number); if (a.length === 4 && a.every(n => n >= 1000 && n <= 1e9)) o[k] = a.join(', '); });
+  if (s.texts && typeof s.texts === 'object') {
+    o.texts = {};
+    TEXT_KEYS.forEach(k => { const t = s.texts[k]; if (t && typeof t === 'object') o.texts[k] = { ar: clean(t.ar, 700), en: clean(t.en, 700) }; });
+  }
+  if (Array.isArray(s.faq)) o.faq = s.faq.slice(0, 60).map(f => ({ qa: clean(f.qa, 300), aa: clean(f.aa, 1500), qe: clean(f.qe, 300), ae: clean(f.ae, 1500) }));
+  if (Number(s.goal) > 0) setSetting('Tuition goal SDG', Math.round(Number(s.goal)));
+  if (s.paid !== '' && s.paid != null && Number(s.paid) >= 0) setSetting('Students paid', Math.round(Number(s.paid)));
+  if (s.wait !== '' && s.wait != null && Number(s.wait) >= 0) setSetting('Students waiting', Math.round(Number(s.wait)));
+  const json = JSON.stringify(o);
+  if (json.length > 45000) return { ok: false, err: 'big' };
+  setSetting('Site settings JSON', json);
+  alertAdmin('Site settings saved', 'Someone with the admin key saved the site settings.');
+  return { ok: true };
+}
+
+// ---------- admin area: news, committee, urgent needs ----------
+function isAdmin(d) {
+  const c = CacheService.getScriptCache(), fails = Number(c.get('admfail') || 0);
+  if (fails >= 8) return false; // locked for 15 minutes after 8 wrong keys
+  const ok = ADMIN_KEY.length >= 12 && ADMIN_KEY !== 'CHANGE_THIS_TO_A_LONG_SECRET' && d.key === ADMIN_KEY;
+  if (!ok) { c.put('admfail', String(fails + 1), 900); Utilities.sleep(1500); }
+  return ok;
+}
+
+function alertAdmin(subject, detail) { try { MailApp.sendEmail(ADMIN_EMAIL, '[Sanad admin] ' + subject, detail + '\nTime: ' + new Date()); } catch (x) { Logger.log(x); } }
+
+function adminCheck(d) {
+  const locked = Number(CacheService.getScriptCache().get('admfail') || 0) >= 8;
+  return locked ? { ok: false, err: 'wait' } : { ok: isAdmin(d) };
+}
+
+// Photos go in a "Public media" folder inside your receipts folder. Only these photos are public; receipts stay private.
+function saveImage(img, prefix) {
+  if (!img || !img.data || String(img.data).length > 3000000) return '';
+  const root = DriveApp.getFolderById(FOLDER_ID), it = root.getFoldersByName('Public media');
+  const folder = it.hasNext() ? it.next() : root.createFolder('Public media');
+  const f = folder.createFile(Utilities.newBlob(Utilities.base64Decode(img.data), 'image/jpeg', prefix + '-' + Date.now() + '.jpg'));
+  f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  return 'https://drive.google.com/thumbnail?id=' + f.getId() + '&sz=w800';
+}
+
+const dl = v => (v instanceof Date ? Utilities.formatDate(v, SS.getSpreadsheetTimeZone(), 'yyyy-MM-dd') : String(v || ''));
+
+// News, committee and needs are cached for 60 seconds (any admin change clears the cache at once).
+function content() { return cached('content', 60, computeContent); }
+
+function computeContent() {
+  const news = rows('News').filter(r => r[0]).reverse().slice(0, 30).map(r => ({ id: r[0], date: r[1], title: r[2], text: r[3], image: r[4] }));
+  const committee = rows('Committee').filter(r => r[0]).map(r => ({ id: r[0], round: Number(r[1]), name: r[2], role: r[3], photo: r[4] }));
+  const don = rows('Donations');
+  const needs = rows('Needs').filter(r => r[0]).map(r => {
+    const got = don.reduce((a, x) => a + (x[17] === r[0] && x[9] === 'Verified' ? Number(x[5]) : 0), 0);
+    return { id: r[0], title: r[2], text: r[3], goal: Number(r[4]), raised: Number(r[5] || 0) + got, batch: r[6], center: r[7], kind: r[8], deadline: dl(r[9]), urgent: isTrue(r[10]), done: isTrue(r[11]) };
+  });
+  return { ok: true, news, committee, needs, settings: getSettings() };
+}
+
+function addNews(d) {
+  if (!isAdmin(d)) return { ok: false, err: 'auth' };
+  const title = clean(d.title, 150), text = String(d.text || '').replace(/[\u0000-\u0008]/g, '').trim().slice(0, 3000);
+  if (!title || !text) return { ok: false, err: 'bad' };
+  SS.getSheetByName('News').appendRow([Utilities.getUuid(), new Date(), safe(title), safe(text), saveImage(d.image, 'news')]);
+  alertAdmin('News published', title);
+  return { ok: true };
+}
+
+function addMember(d) {
+  if (!isAdmin(d)) return { ok: false, err: 'auth' };
+  const round = Math.round(Number(d.round)), name = clean(d.name, 100);
+  if (!(round >= 1 && round <= 50) || !name) return { ok: false, err: 'bad' };
+  SS.getSheetByName('Committee').appendRow([Utilities.getUuid(), round, safe(name), safe(clean(d.role, 100)), saveImage(d.photo, 'member'), new Date()]);
+  alertAdmin('Committee member added', 'Round ' + round + ': ' + name);
+  return { ok: true };
+}
+
+function addNeed(d) {
+  if (!isAdmin(d)) return { ok: false, err: 'auth' };
+  const title = clean(d.title, 150), goal = Number(d.goal);
+  if (!title || !(goal >= 1000 && goal <= 1e9)) return { ok: false, err: 'bad' };
+  const kind = ['full', 'partial'].includes(d.kind) ? d.kind : '', deadline = /^\d{4}-\d{2}-\d{2}$/.test(String(d.deadline || '')) ? d.deadline : '';
+  SS.getSheetByName('Needs').appendRow([Utilities.getUuid(), new Date(), safe(title), safe(clean(d.text, 600)), Math.round(goal), Math.max(0, Math.round(Number(d.raised) || 0)), safe(clean(d.batch, 40)), safe(clean(d.center, 40)), kind, deadline, d.urgent === true, false]);
+  alertAdmin('Urgent need published', title + ' (' + num(goal) + ' SDG)');
+  return { ok: true };
+}
+
+function removeRow(sheet, id) {
+  const s = SS.getSheetByName(sheet), v = s.getDataRange().getValues();
+  for (let i = 1; i < v.length; i++) if (v[i][0] === id) { s.deleteRow(i + 1); return true; }
+  return false;
+}
+
+function deleteNews(d) { if (!isAdmin(d)) return { ok: false, err: 'auth' }; const r = removeRow('News', d.id); alertAdmin('News deleted', String(d.id)); return { ok: r }; }
+function deleteMember(d) { if (!isAdmin(d)) return { ok: false, err: 'auth' }; const r = removeRow('Committee', d.id); alertAdmin('Committee member deleted', String(d.id)); return { ok: r }; }
+function deleteNeed(d) { if (!isAdmin(d)) return { ok: false, err: 'auth' }; const r = removeRow('Needs', d.id); alertAdmin('Urgent need deleted', String(d.id)); return { ok: r }; }
+
+function completeNeed(d) {
+  if (!isAdmin(d)) return { ok: false, err: 'auth' };
+  const s = SS.getSheetByName('Needs'), v = s.getDataRange().getValues();
+  for (let i = 1; i < v.length; i++) if (v[i][0] === d.id) { s.getRange(i + 1, 12).setValue(!isTrue(v[i][11])); return { ok: true }; }
+  return { ok: false };
+}
